@@ -776,18 +776,24 @@
       <section class="card">
         <h2>Free</h2>
         <p class="price">₹0</p>
-        <p class="note">5 reviews/month, basic score + hooks.</p>
+        <p class="note">3 reviews/month, basic score + hooks.</p>
         <button data-plan="free" class="ghost" style="width:100%;margin-top:12px;">Use Free</button>
+      </section>
+      <section class="card">
+        <h2>7-day Trial</h2>
+        <p class="price">₹0 for 7 days</p>
+        <p class="note">10 reviews in 7 days, full report. Then Creator ₹399/month or Pro ₹749/month.</p>
+        <button data-plan="trial" class="primary" style="width:100%;margin-top:12px;">Start 7-day Trial</button>
       </section>
       <section class="card hot-card">
         <h2>Creator</h2>
-        <p class="price">₹299/month</p>
+        <p class="price">₹399/month</p>
         <p class="note">30 reviews/month, full report, trends, history, all 17 languages.</p>
         <button data-plan="creator" class="primary" style="width:100%;margin-top:12px;">Choose Creator</button>
       </section>
       <section class="card">
         <h2>Pro</h2>
-        <p class="price">₹599/month</p>
+        <p class="price">₹749/month</p>
         <p class="note">100 reviews/month, priority, competitor check.</p>
         <button data-plan="pro" class="teal" style="width:100%;margin-top:12px;">Choose Pro</button>
       </section>
@@ -799,7 +805,7 @@
   <main id="payments" class="page">
     <section class="card">
       <h2>Payments</h2>
-      <p class="note" id="paymentSummary">Creator — ₹299/month · 30 reviews/month.</p>
+      <p class="note" id="paymentSummary">Creator — ₹399/month · 30 reviews/month.</p>
       <h3>Join launch waitlist (no payment taken)</h3>
       <div class="grid">
         <div>
@@ -813,8 +819,9 @@
       </div>
       <div class="row" style="margin-top:10px;">
         <select id="wplan">
-          <option value="creator">Creator (₹299/mo · 30 reviews)</option>
-          <option value="pro">Pro (₹599/mo · 100 reviews)</option>
+          <option value="trial">7-day Trial (₹0 · 10 reviews)</option>
+          <option value="creator">Creator (₹399/mo · 30 reviews)</option>
+          <option value="pro">Pro (₹749/mo · 100 reviews)</option>
         </select>
         <button id="waitlistBtn" class="primary" type="button">Join waitlist</button>
       </div>
@@ -838,9 +845,10 @@
     // Point API_BASE to your deployed backend/server.example.js (e.g. "https://api.hovuna.com/api/v1")
     let API_BASE = window.HOVUNA_API_BASE || (function(){ try { return localStorage.getItem("hovuna_api_base"); } catch(e){ return null; } })() || "https://hovuna-production.up.railway.app/api/v1";
     const PLANS = {
-      free: { label: "Free", reviewsPerMonth: 5 },
-      creator: { label: "Creator ₹299/mo", reviewsPerMonth: 30 },
-      pro: { label: "Pro ₹599/mo", reviewsPerMonth: 100 }
+      free: { label: "Free", reviewsPerMonth: 3 },
+      trial: { label: "7-day Trial", reviewsPerMonth: 10 },
+      creator: { label: "Creator ₹399/mo", reviewsPerMonth: 30 },
+      pro: { label: "Pro ₹749/mo", reviewsPerMonth: 100 }
     };
     const LANGUAGES = [
       ["auto", "Auto-detect"],
@@ -1291,12 +1299,12 @@
         const p = btn.dataset.plan;
         if (p === "free") { switchTab("automatic"); return; }
         $("wplan").value = p;
-        $("paymentSummary").textContent = p === "pro" ? "Pro — ₹599/month · 100 reviews/month." : "Creator — ₹299/month · 30 reviews/month.";
+        $("paymentSummary").textContent = p === "pro" ? "Pro — ₹749/month · 100 reviews/month." : p === "trial" ? "7-day Trial — ₹0 for 7 days · 10 reviews." : "Creator — ₹399/month · 30 reviews/month.";
         switchTab("payments");
         $("wname").focus();
       };
     });
-    $("wplan").onchange = () => { $("paymentSummary").textContent = $("wplan").value === "pro" ? "Pro — ₹599/month · 100 reviews/month." : "Creator — ₹299/month · 30 reviews/month."; };
+    $("wplan").onchange = () => { $("paymentSummary").textContent = $("wplan").value === "pro" ? "Pro — ₹749/month · 100 reviews/month." : $("wplan").value === "trial" ? "7-day Trial — ₹0 for 7 days · 10 reviews." : "Creator — ₹399/month · 30 reviews/month."; };
     $("waitlistBtn").onclick = async () => {
       showError("");
       const name = $("wname").value.trim();
