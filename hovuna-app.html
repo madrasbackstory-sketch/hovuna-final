@@ -807,6 +807,10 @@
         box.append(el("p", `${data.channel || ""} · Metadata only — upload the file for a full review.`, "note"));
         if (data.captionOrTranscript) $("mscript").value = data.captionOrTranscript;
         $("mtitle").value = data.title || "";
+        box.append(el("p", "Reviewing title & hook now…", "note"));
+        const script = data.captionOrTranscript || ((data.title||"") + ". Channel: " + (data.channel||"") + ". Review this video title, hook and packaging; transcript not available from link.");
+        const report = await api("/reviews/manual", { method: "POST", body: JSON.stringify({ language: $("alang") ? $("alang").value : "auto", platform: "youtube_shorts", title: data.title || "", script }) });
+        renderReport(report); await loadState();
       } catch (e) {
         showError(e.message);
       }
