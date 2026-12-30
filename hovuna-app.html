@@ -332,6 +332,8 @@
           <input id="link" type="url" placeholder="YouTube / Instagram / Facebook link" />
           <button id="fetchBtn" class="primary">Fetch &amp; review</button>
         </div>
+        <label for="acompetitor">Competitor video link or title (optional — compare)</label>
+        <input id="acompetitor" placeholder="Competitor link/title — report will compare hook, title and packaging" />
         <div id="linkMeta" class="item-row hidden"></div>
       </section>
     <p class="note usageText"></p>
@@ -342,7 +344,7 @@
   <main id="manual" class="page">
       <!-- Manual — Paste Script -->
       <section class="card">
-        <h2>Manual — paste script</h2>
+        <h2>Manual — before-shoot script score</h2><p class="note"><strong>Check before you shoot:</strong> paste your script and get a score, first-3-seconds hook rewrite, voice + subtitle check and thumbnail A/B advice — before recording.</p>
         <div class="row">
           <div>
             <label for="mlang">Your language</label>
@@ -361,6 +363,8 @@
         <input id="mtitle" placeholder="Video title" />
         <label for="mscript">Script / transcript</label>
         <textarea id="mscript" rows="6" placeholder="Paste your script in Tamil, Hindi, Telugu, English, Tanglish, Hinglish…"></textarea>
+        <label for="mcompetitor">Competitor video link or title (optional — compare)</label>
+        <input id="mcompetitor" placeholder="Paste competitor YouTube / Instagram link or title to compare against" />
         <div class="row" style="margin-top:10px;">
           <button id="micBtn" class="ghost" type="button">Dictate</button>
           <button id="sampleBtn" class="ghost" type="button">Try sample</button>
@@ -394,8 +398,8 @@
   <!-- ==================== HISTORY TAB ==================== -->
   <main id="history" class="page">
     <section class="card">
-      <h2>History &amp; post-results proof loop</h2>
-      <p class="note" id="proofNote">Log actual views, likes, shares, saves, and comments after posting to compare predicted vs actual outcomes.</p>
+      <h2>History — predicted vs actual views proof</h2>
+      <p class="note" id="proofNote">Hovuna predicted a score before posting. After posting, log actual views, likes, shares, saves and comments here to see predicted vs actual — honest proof, no virality guarantee.</p>
       <div id="histOut" style="margin-top:10px;"></div>
     </section>
   </main>
@@ -667,6 +671,27 @@
       box.append(el("h3", "Thumbnail text & advice"));
       box.append(el("p", `${r.thumbnailText || ""} — ${r.thumbnailAdvice || ""}`));
 
+      // --- Hovuna differentiators (derived from report, no backend change needed) ---
+      box.append(el("h3", "🎬 Before-shoot script score"));
+      box.append(el("p", `Score ${r.score ?? "--"}/100 before posting. ${r.score >= 70 ? "Ready to shoot/post after the fix-first item." : r.score >= 50 ? "Shoot only after fixing the opening and fix-first item." : "Do not shoot yet — rewrite the hook and script first, then re-check."}`));
+      box.append(el("h3", "⚡ First 3 seconds — hook rewrite"));
+      box.append(el("p", r.strongerOpening || (r.hooks && r.hooks[0]) || "Open with the strongest claim/question in the first 3 seconds — no intro, no channel name first."));
+      if (Array.isArray(r.hooks) && r.hooks[1]) box.append(el("p", "Backup hook: " + r.hooks[1], "note"));
+      box.append(el("h3", "🎙️ Voice script + subtitle check"));
+      box.append(el("p", "Read the stronger opening aloud in your language (Tamil/Tanglish or chosen language): one short sentence, clear words, no long breath. Subtitles: big bold text, max 5-6 words per line, highlight the key word, keep faces/text inside safe area, English subtitle under Tamil voice if targeting wider reach."));
+      if (r.caption) box.append(el("p", "Subtitle/caption starter: " + r.caption, "note"));
+      box.append(el("h3", "🖼️ Thumbnail / cover A/B test"));
+      const thumbA = r.thumbnailText || (r.titles && r.titles[0]) || r.title || "Option A";
+      const thumbB = (r.titles && r.titles[1]) || (r.hooks && r.hooks[0]) || "Option B";
+      box.append(el("p", "Cover A: " + thumbA));
+      box.append(el("p", "Cover B: " + thumbB));
+      box.append(el("p", `Use Cover A first${r.thumbnailAdvice ? " — " + r.thumbnailAdvice : ""}. If click/views are weak in first hours, switch to Cover B (different face/colour + fewer words) and compare.`, "note"));
+      box.append(el("h3", "📊 Predicted vs actual proof"));
+      box.append(el("p", `Predicted score: ${r.score ?? "--"}/100. After posting, open History → Log post results with actual views/likes/shares to compare predicted vs actual.`));
+      const comp = (document.getElementById("mcompetitor")||{}).value || (document.getElementById("acompetitor")||{}).value || r.competitor || "";
+      box.append(el("h3", "🏆 Competitor compare"));
+      box.append(el("p", comp ? ("Compared against: " + comp + " — check their first 3 seconds, title words and cover text; yours must be clearer/faster, not a copy.") : "Add a competitor link/title in Manual or Automatic before review to compare hook, title and cover against a rival video."));
+
       box.append(el("h3", "Share trigger"), el("p", r.shareTrigger || ""));
       box.append(el("h3", "Posting-time experiment"), el("p", r.postingExperiment || ""));
       if (r.honestNote) box.append(el("p", r.honestNote, "note"));
@@ -722,7 +747,7 @@
         language: $("mlang").value,
         platform: $("mplat").value,
         title: $("mtitle").value.trim(),
-        script: $("mscript").value.trim()
+        script: $("mscript").value.trim() + (($("mcompetitor") && $("mcompetitor").value.trim()) ? "\n\nCompetitor to compare against (hook/title/cover, do not copy): " + $("mcompetitor").value.trim() : "")
       };
       if (!body.script) { showError("Paste your script first."); return; }
       if (!authToken) { showError("Sign in first (top-right button) so reviews are scoped to your account."); return; }
@@ -808,7 +833,7 @@
         if (data.captionOrTranscript) $("mscript").value = data.captionOrTranscript;
         $("mtitle").value = data.title || "";
         box.append(el("p", "Reviewing title & hook now…", "note"));
-        const script = data.captionOrTranscript || ((data.title||"") + ". Channel: " + (data.channel||"") + ". Review this video title, hook and packaging; transcript not available from link.");
+        const compNote = ($("acompetitor") && $("acompetitor").value.trim()) ? " Competitor to compare against: " + $("acompetitor").value.trim() + "." : ""; const script = (data.captionOrTranscript ? data.captionOrTranscript + compNote : null) || ((data.title||"") + ". Channel: " + (data.channel||"") + ". Review this video title, hook and packaging; transcript not available from link.");
         const report = await api("/reviews/manual", { method: "POST", body: JSON.stringify({ language: $("alang") ? $("alang").value : "auto", platform: "youtube_shorts", title: data.title || "", script }) });
         renderReport(report); await loadState();
       } catch (e) {
