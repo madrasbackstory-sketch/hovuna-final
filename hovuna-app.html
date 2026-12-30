@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0820" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#f4f1ff" />
+  <meta name="color-scheme" content="light" />
   <title>hovuna — Post better, grow faster</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -437,6 +437,196 @@
     @media (prefers-color-scheme:light){
       html,body{background-color:#0b0820 !important}
       .card{color:#f5f2ff !important}
+    }
+
+    /* ===== Hovuna Sample 2 — White + Violet Clean (visual layer only) ===== */
+    :root{
+      color-scheme:light !important;
+      --bg:#f4f1ff !important;
+      --surface:#ffffff !important;
+      --surface-soft:#f0ebff !important;
+      --nav-bg:#ffffff !important;
+      --text:#171233 !important;
+      --muted:#6b6490 !important;
+      --border:#ddd2ff !important;
+      --primary:#7c3aed !important;
+      --primary-dark:#5b21b6 !important;
+      --teal:#7c3aed !important;
+      --ink:#171233 !important;
+      --grad:linear-gradient(92deg,#7c3aed 0%,#8b5cf6 58%,#a78bfa 100%) !important;
+      --shadow:0 24px 55px -24px rgba(91,33,182,.28),0 4px 18px rgba(23,18,51,.07) !important;
+      --danger-bg:#fef2f2 !important;
+      --danger-text:#991b1b !important;
+      --danger-border:#fecaca !important;
+    }
+    html{
+      background:#f4f1ff !important;
+      color-scheme:light !important;
+    }
+    body{
+      background:
+        radial-gradient(620px 620px at -8% -10%,rgba(196,181,253,.58),transparent 64%),
+        radial-gradient(560px 560px at 108% 18%,rgba(221,214,254,.72),transparent 66%),
+        radial-gradient(680px 560px at 50% 112%,rgba(237,233,254,.9),transparent 68%),
+        linear-gradient(180deg,#f7f4ff 0%,#f1edff 52%,#ece7ff 100%) !important;
+      background-attachment:fixed !important;
+      color:#171233 !important;
+    }
+    #splash-screen{
+      background:
+        radial-gradient(520px 520px at 8% 4%,rgba(196,181,253,.65),transparent 66%),
+        linear-gradient(145deg,#ffffff 0%,#f1edff 58%,#e9e2ff 100%) !important;
+      color:#171233 !important;
+    }
+    .splash-card{
+      background:#ffffff !important;
+      border:1.5px solid #ddd2ff !important;
+      box-shadow:0 24px 55px -24px rgba(91,33,182,.35) !important;
+    }
+    .brand-pill{
+      background:#ffffff !important;
+      border:1.5px solid #e3dcff !important;
+      box-shadow:0 14px 34px -20px rgba(91,33,182,.38) !important;
+    }
+    .tagline{color:#6b6490 !important}
+    .plans span{
+      background:rgba(255,255,255,.92) !important;
+      border:1px solid #ddd2ff !important;
+      color:#5f5784 !important;
+      box-shadow:0 10px 26px -20px rgba(91,33,182,.45);
+    }
+    .plans .hot{
+      background:var(--grad) !important;
+      color:#ffffff !important;
+      border:0 !important;
+      box-shadow:0 14px 30px -14px rgba(124,58,237,.75) !important;
+    }
+
+    /* Premium hero, recoloured to the white + violet sample */
+    .hero{
+      background:
+        radial-gradient(360px 260px at 100% 0%,rgba(221,214,254,.72),transparent 68%),
+        linear-gradient(135deg,#ffffff 0%,#ffffff 62%,#f7f4ff 100%) !important;
+      border:2px solid #7c3aed !important;
+      box-shadow:0 28px 62px -30px rgba(91,33,182,.42) !important;
+      color:#171233 !important;
+    }
+    .hero:before{background:rgba(196,181,253,.24) !important}
+    .hero:after{color:rgba(124,58,237,.10) !important}
+    .hero-eyebrow{
+      background:transparent !important;
+      border:0 !important;
+      color:#7c3aed !important;
+      padding:0 !important;
+    }
+    .hero h1{color:#171233 !important}
+    .hero p{color:#6b6490 !important}
+    .hero-chips span{
+      background:#f0ebff !important;
+      border:1px solid #ddd2ff !important;
+      color:#5f5784 !important;
+      backdrop-filter:none !important;
+    }
+
+    /* Clean white content surfaces */
+    .card{
+      background:linear-gradient(180deg,#ffffff 0%,#ffffff 72%,#fcfbff 100%) !important;
+      color:#171233 !important;
+      border:1.5px solid #e3dcff !important;
+      box-shadow:var(--shadow) !important;
+    }
+    .card h2,.card h3{color:#171233 !important}
+    .card .note,.note{color:#6b6490 !important}
+    label{color:#6b6490 !important}
+    input,select,textarea{
+      background:#f0ebff !important;
+      color:#171233 !important;
+      border:1.5px solid #ddd2ff !important;
+    }
+    input:focus,select:focus,textarea:focus{
+      background:#ffffff !important;
+      border-color:#7c3aed !important;
+      box-shadow:0 0 0 4px rgba(124,58,237,.14) !important;
+    }
+    input::placeholder,textarea::placeholder{color:#9189b5 !important}
+    select option{background:#ffffff !important;color:#171233 !important}
+    .item-row{
+      background:#fcfbff !important;
+      border-color:#e3dcff !important;
+      color:#171233 !important;
+    }
+    .fix-box{
+      background:linear-gradient(135deg,#f5f1ff,#ede9fe) !important;
+      border:1px solid #ddd2ff !important;
+      color:#171233 !important;
+    }
+    .pill{
+      background:#f0ebff !important;
+      color:#6d28d9 !important;
+    }
+    .pill.teal{background:#ede9fe !important;color:#6d28d9 !important}
+    .or{color:#9189b5 !important}
+    .usageText{color:#6b6490 !important}
+    footer{color:#7a729e !important}
+    footer input{
+      background:#ffffff !important;
+      border-color:#ddd2ff !important;
+      color:#171233 !important;
+    }
+    .hot-card{
+      background:linear-gradient(#ffffff,#fcfbff) padding-box,
+        linear-gradient(92deg,#7c3aed,#a78bfa) border-box !important;
+    }
+    #frames img{border-color:#ddd2ff !important}
+
+    /* Violet actions */
+    button.primary,button.teal,.upload{
+      background:var(--grad) !important;
+      color:#ffffff !important;
+      box-shadow:0 18px 36px -16px rgba(124,58,237,.78) !important;
+    }
+    .upload{border:1.5px solid rgba(124,58,237,.28) !important}
+    button.ghost{
+      background:#f0ebff !important;
+      color:#6d28d9 !important;
+      border:1px solid #ddd2ff !important;
+    }
+    .score-big{
+      background:linear-gradient(92deg,#6d28d9,#8b5cf6,#a78bfa) !important;
+      -webkit-background-clip:text !important;
+      background-clip:text !important;
+    }
+    ::selection{background:#c4b5fd !important;color:#2e1065 !important}
+
+    /* Floating white bottom navigation */
+    nav{
+      background:rgba(255,255,255,.94) !important;
+      border:1.5px solid #e3dcff !important;
+      box-shadow:0 24px 55px -24px rgba(91,33,182,.42),0 4px 18px rgba(23,18,51,.08) !important;
+      backdrop-filter:blur(20px) saturate(1.25) !important;
+    }
+    nav button{color:#6b6490 !important}
+    nav button:hover{
+      background:#f0ebff !important;
+      color:#5b21b6 !important;
+    }
+    nav button.on{
+      background:linear-gradient(145deg,#7c3aed,#8b5cf6) !important;
+      color:#ffffff !important;
+      box-shadow:0 14px 30px -14px rgba(124,58,237,.85) !important;
+    }
+    .nav-ico{filter:none !important}
+
+    /* Keep sample 2 even when the device itself is in dark mode */
+    @media (prefers-color-scheme:dark){
+      html,body{background-color:#f4f1ff !important;color:#171233 !important}
+      .card{background:#ffffff !important;color:#171233 !important}
+      input,select,textarea{background:#f0ebff !important;color:#171233 !important}
+      button.ghost{background:#f0ebff !important;color:#6d28d9 !important}
+    }
+    @media (prefers-color-scheme:light){
+      html,body{background-color:#f4f1ff !important}
+      .card{color:#171233 !important}
     }
 
   </style>
