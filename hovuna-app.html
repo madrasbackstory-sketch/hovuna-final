@@ -466,7 +466,7 @@
     "use strict";
     // --- Config ---
     // Point API_BASE to your deployed backend/server.example.js (e.g. "https://api.hovuna.com/api/v1")
-    let API_BASE = window.HOVUNA_API_BASE || (function(){ try { return localStorage.getItem("hovuna_api_base"); } catch(e){ return null; } })() || "/api/v1";
+    let API_BASE = window.HOVUNA_API_BASE || (function(){ try { return localStorage.getItem("hovuna_api_base"); } catch(e){ return null; } })() || "https://hovuna-production.up.railway.app/api/v1";
     const PLANS = {
       free: { label: "Free", reviewsPerMonth: 5 },
       creator: { label: "Creator ₹299/mo", reviewsPerMonth: 30 },
@@ -926,7 +926,7 @@
     if ($("apiBaseInput")) $("apiBaseInput").value = API_BASE;
     if ($("saveApiBaseBtn")) {
       $("saveApiBaseBtn").onclick = () => {
-        const val = ($("apiBaseInput").value || "").trim().replace(/\/+$/, "") || "/api/v1";
+        const val = ($("apiBaseInput").value || "").trim().replace(/\/+$/, "") || "https://hovuna-production.up.railway.app/api/v1";
         API_BASE = val;
         store.set("hovuna_api_base", val);
         showError("");
