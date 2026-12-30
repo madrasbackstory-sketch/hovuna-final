@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#120d2e" />
+  <meta name="theme-color" content="#0b0820" />
+  <meta name="color-scheme" content="dark" />
   <title>hovuna — Post better, grow faster</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -362,6 +363,82 @@
       input,select,textarea{color:var(--text)}
     }
 
+
+    /* ===== Hovuna Premium Dark v2 — FORCED both light & dark mode ===== */
+    :root{color-scheme:dark !important;--bg:#0b0820 !important;--surface:#1b153d !important;
+      --surface-soft:#2a2160 !important;--nav-bg:#171233 !important;--text:#f5f2ff !important;
+      --muted:#b9b0e6 !important;--border:rgba(255,255,255,.14) !important}
+    html{background:#0b0820 !important;color-scheme:dark !important}
+    body{background:
+      radial-gradient(900px 540px at 8% -6%,rgba(139,92,246,.65),transparent 60%),
+      radial-gradient(820px 520px at 96% 2%,rgba(20,184,166,.45),transparent 60%),
+      radial-gradient(760px 760px at 50% 112%,rgba(99,102,241,.4),transparent 62%),
+      linear-gradient(180deg,#171038,#0b0820 52%,#071426) !important;
+      background-attachment:fixed !important;color:#f5f2ff !important;
+      padding:20px 16px 118px !important;max-width:1040px !important}
+    /* Hero */
+    .hero{position:relative;overflow:hidden;margin:18px 0 16px;padding:30px 26px 26px;border-radius:30px;
+      background:linear-gradient(125deg,rgba(124,58,237,.92),rgba(79,70,229,.88) 48%,rgba(13,148,136,.9));
+      border:1px solid rgba(255,255,255,.28);box-shadow:0 30px 70px -22px rgba(124,58,237,.95)}
+    .hero:before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;
+      right:-110px;top:-150px;background:rgba(255,255,255,.16)}
+    .hero:after{content:"▶";position:absolute;right:22px;bottom:8px;font-size:92px;font-weight:800;
+      color:rgba(255,255,255,.14);line-height:1}
+    .hero-eyebrow{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+      color:#fff;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .hero h1{position:relative;z-index:1;margin:14px 0 8px;color:#fff;font-size:clamp(30px,6vw,48px);
+      line-height:1.04;letter-spacing:-.045em;font-weight:800;max-width:720px}
+    .hero p{position:relative;z-index:1;margin:0;color:#ede9ff;font-size:16px;line-height:1.55;max-width:650px}
+    .hero-chips{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+    .hero-chips span{background:rgba(11,8,32,.34);border:1px solid rgba(255,255,255,.28);color:#fff;
+      border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;backdrop-filter:blur(8px)}
+    /* Dark glass cards — unmistakable vs old white/light design */
+    .card{background:linear-gradient(180deg,rgba(38,29,84,.96),rgba(24,18,56,.97)) !important;
+      color:#f5f2ff !important;border:1px solid rgba(255,255,255,.16) !important;border-radius:28px !important;
+      box-shadow:0 28px 64px -24px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.09) !important}
+    .card h2,.card h3{color:#fff !important}
+    .card .note,.note{color:#c4bcf0 !important}
+    label{color:#a99fe0 !important}
+    input,select,textarea{background:rgba(11,8,32,.72) !important;color:#fff !important;
+      border:1.5px solid rgba(255,255,255,.18) !important}
+    input::placeholder,textarea::placeholder{color:#8f86c4 !important}
+    select option{background:#1b153d;color:#fff}
+    .item-row{background:rgba(255,255,255,.055) !important;border-color:rgba(255,255,255,.14) !important;color:#f5f2ff}
+    .fix-box{background:linear-gradient(135deg,rgba(124,58,237,.32),rgba(20,184,166,.22)) !important;
+      border-color:rgba(255,255,255,.16) !important;color:#f5f2ff}
+    .pill{background:rgba(139,92,246,.28) !important;color:#ddd3ff !important}
+    button.ghost{background:rgba(255,255,255,.11) !important;color:#eeeaff !important;
+      border:1px solid rgba(255,255,255,.16)}
+    .tagline{color:#d8d2ff !important}
+    .usageText{color:#b9b0e6 !important;padding:0 4px}
+    footer{color:#a99fe0 !important}
+    footer input{background:rgba(11,8,32,.72) !important}
+    .hot-card{background:linear-gradient(#251b57,#1c1445) padding-box,
+      linear-gradient(92deg,#8b5cf6,#6366f1,#14b8a6) border-box !important}
+    /* Floating bottom navigation with icons (app style) */
+    nav{position:fixed !important;left:50% !important;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));
+      top:auto !important;width:min(960px,calc(100% - 20px));z-index:999 !important;
+      display:flex !important;flex-wrap:nowrap !important;gap:4px !important;padding:8px !important;
+      background:rgba(18,13,46,.88) !important;border:1px solid rgba(255,255,255,.18) !important;
+      border-radius:24px !important;backdrop-filter:blur(22px) saturate(1.5);
+      box-shadow:0 26px 60px -18px rgba(0,0,0,.9)}
+    nav button{flex:1 1 0 !important;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;
+      padding:9px 2px 8px !important;border-radius:17px !important;font-size:11px !important;color:#bdb4e8 !important}
+    .nav-ico{font-size:19px;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+    nav button.on{background:linear-gradient(92deg,#8b5cf6,#6366f1 48%,#14b8a6) !important;color:#fff !important;
+      box-shadow:0 14px 30px -10px rgba(124,58,237,.95)}
+    @media (max-width:720px){
+      body{padding:14px 12px 112px !important}
+      .hero{padding:24px 20px 22px;border-radius:26px}
+      .hero h1{font-size:32px}.hero p{font-size:14.5px}
+      nav button{font-size:10px !important}.nav-ico{font-size:18px}
+      .card{padding:20px !important}
+    }
+    @media (prefers-color-scheme:light){
+      html,body{background-color:#0b0820 !important}
+      .card{color:#f5f2ff !important}
+    }
+
   </style>
 </head>
 <body>
@@ -384,14 +461,21 @@
     </div>
   </header>
 
+  <section class="hero" aria-label="Hovuna introduction">
+    <span class="hero-eyebrow">✦ AI Creator Coach</span>
+    <h1>Know your score before you post.</h1>
+    <p>Upload a video, paste a link, or check your script before shooting — in Tamil and 16 more languages.</p>
+    <div class="hero-chips"><span>⚡ First-3-seconds hook</span><span>🎬 Before-shoot score</span><span>🖼️ Cover A/B test</span><span>🏆 Competitor compare</span></div>
+  </section>
+
   <!-- Page bar: Automatic first, pricing/payments last -->
   <nav>
-    <button type="button" class="tab on" data-t="automatic">Automatic</button>
-    <button type="button" class="tab" data-t="manual">Manual</button>
-    <button type="button" class="tab" data-t="trends">Trends</button>
-    <button type="button" class="tab" data-t="history">History (<span id="hcount">0</span>)</button>
-    <button type="button" class="tab" data-t="pricing">Pricing</button>
-    <button type="button" class="tab" data-t="payments">Payments</button>
+    <button type="button" class="tab on" data-t="automatic"><span class="nav-ico">⚡</span><span>Automatic</span></button>
+    <button type="button" class="tab" data-t="manual"><span class="nav-ico">✍️</span><span>Manual</span></button>
+    <button type="button" class="tab" data-t="trends"><span class="nav-ico">🔥</span><span>Trends</span></button>
+    <button type="button" class="tab" data-t="history"><span class="nav-ico">📊</span><span>History (<span id="hcount">0</span>)</span></button>
+    <button type="button" class="tab" data-t="pricing"><span class="nav-ico">💎</span><span>Pricing</span></button>
+    <button type="button" class="tab" data-t="payments"><span class="nav-ico">💳</span><span>Payments</span></button>
   </nav>
   <div id="errBox" class="err hidden"></div>
   <script>
