@@ -1,0 +1,16 @@
+name: patch-api
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -c "import pathlib; p=pathlib.Path('hovuna-app.html'); s=p.read_text(); s=s.replace('localStorage.getItem(\"hovuna_api_base\") || \"/api/v1\"','localStorage.getItem(\"hovuna_api_base\") || \"https://hovuna-production.up.railway.app/api/v1\"'); p.write_text(s)"
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add hovuna-app.html
+          git diff --cached --quiet || git commit -m 'Set backend API URL'
+          git push
