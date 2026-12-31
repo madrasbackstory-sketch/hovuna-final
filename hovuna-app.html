@@ -866,8 +866,14 @@
   <main id="payments" class="page">
     <section class="card">
       <h2>Payments</h2>
-      <p class="note" id="paymentSummary">Creator — ₹399/month · 30 reviews/month.</p>
-      <h3>Join launch waitlist (no payment taken)</h3>
+      <p class="note" id="paymentSummary">Creator — ₹399 · 30 reviews/month · 30 days access.</p>
+      <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:10px;">
+        <button id="payCreatorBtn" class="primary" type="button">Pay Creator ₹399</button>
+        <button id="payProBtn" class="teal" type="button">Pay Pro ₹749</button>
+      </div>
+      <p class="note" id="paymentStatus" role="status" style="margin-top:10px;"></p>
+      <p class="note">Pay securely with UPI or card via Razorpay. This buys 30 days of access — it does not auto-renew, and you will not be charged again automatically.</p>
+      <h3 style="margin-top:22px;">Not ready yet? Join the waitlist (no payment taken)</h3>
       <div class="grid">
         <div>
           <label for="wname">Name</label>
@@ -886,10 +892,11 @@
         </select>
         <button id="waitlistBtn" class="primary" type="button">Join waitlist</button>
       </div>
-      <p class="note" id="pricingNote">Checkout is not live yet — no payment is taken and no plan is granted client-side. Plain units, never opaque credits. Rollover, no charge for failed reviews, 7-day first-purchase refund, 2-tap cancel, 48h renewal reminder.</p>
+      <p class="note" id="pricingNote">Plain units, never opaque credits. Your plan activates only after Razorpay payment is verified by the Hovuna server. Failed reviews never count.</p>
     </section>
   </main>
 
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <footer>
     hovuna — Post better, grow faster. · AI keys live server-side only. No virality guarantee.
     <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center;">
@@ -1536,18 +1543,102 @@
       });
     }
 
-    // --- Waitlist (no simulated payment) ---
+    // --- Razorpay checkout (30-day plan purchase, no auto-renewal) ---
+    // Amount is decided by the server; plan activates only after the
+    // server verifies the Razorpay signature. Nothing is granted here.
+    function paymentStatus(msg) { const n = $("paymentStatus"); if (n) n.textContent = msg || ""; }
+    async function startRazorpayCheckout(plan) {
+      switchTab("payments");
+      $("wplan").value = plan;
+      $("paymentSummary").textContent = plan === "pro"
+        ? "Pro — ₹749 · 100 reviews/month · 30 days access."
+        : "Creator — ₹399 · 30 reviews/month · 30 days access.";
+      if (!authToken) {
+        paymentStatus("Sign in first, then tap Pay — your plan is linked to your account.");
+        openAuth();
+        return;
+      }
+      const btns = [$("payCreatorBtn"), $("payProBtn")];
+      btns.forEach(b => { if (b) b.disabled = true; });
+      paymentStatus("Creating secure Razorpay order…");
+      try {
+        if (typeof Razorpay === "undefined")
+          await loadScript("https://checkout.razorpay.com/v1/checkout.js");
+        const order = await api("/payments/razorpay/order", {
+          method: "POST", body: JSON.stringify({ plan })
+        });
+        const rzp = new Razorpay({
+          key: order.keyId,
+          amount: order.amount,
+          currency: order.currency || "INR",
+          name: "Hovuna",
+          description: order.description || (plan === "pro" ? "Pro — 30 days" : "Creator — 30 days"),
+          order_id: order.orderId,
+          prefill: {
+            name: (authUser && authUser.name) || "",
+            email: (authUser && authUser.email) || ""
+          },
+          theme: { color: "#7c3aed" },
+          modal: { ondismiss: () => {
+            btns.forEach(b => { if (b) b.disabled = false; });
+            paymentStatus("Payment cancelled — no charge was made and your plan is unchanged.");
+          } },
+          handler: async (resp) => {
+            paymentStatus("Payment received — verifying with Hovuna server…");
+            try {
+              const v = await api("/payments/razorpay/verify", {
+                method: "POST",
+                body: JSON.stringify({
+                  razorpay_order_id: resp.razorpay_order_id,
+                  razorpay_payment_id: resp.razorpay_payment_id,
+                  razorpay_signature: resp.razorpay_signature
+                })
+              });
+              paymentStatus("✅ " + (v.plan === "pro" ? "Pro" : "Creator") +
+                " active for 30 days" + (v.planRenewsAt ? " (until " +
+                new Date(v.planRenewsAt).toLocaleDateString("en-IN") + ")" : "") +
+                ". No auto-renewal.");
+              await loadState();
+            } catch (e) {
+              paymentStatus("Payment done but verification failed (" + e.message +
+                "). Do not pay again — contact support with your payment ID: " +
+                (resp.razorpay_payment_id || ""));
+            } finally {
+              btns.forEach(b => { if (b) b.disabled = false; });
+            }
+          }
+        });
+        rzp.on("payment.failed", (resp) => {
+          btns.forEach(b => { if (b) b.disabled = false; });
+          paymentStatus("Payment failed" +
+            (resp && resp.error && resp.error.description ? ": " + resp.error.description : "") +
+            " — no plan change. You can try again.");
+        });
+        rzp.open();
+        paymentStatus("");
+      } catch (e) {
+        btns.forEach(b => { if (b) b.disabled = false; });
+        paymentStatus(e.status === 501
+          ? "Payments are not switched on yet — no payment was taken. Join the waitlist below."
+          : "Could not start payment: " + e.message + " — no payment was taken.");
+      }
+    }
+    $("payCreatorBtn").onclick = () => startRazorpayCheckout("creator");
+    $("payProBtn").onclick = () => startRazorpayCheckout("pro");
+
+    // --- Plan choice + waitlist (secondary) ---
     document.querySelectorAll("[data-plan]").forEach(btn => {
       btn.onclick = () => {
         const p = btn.dataset.plan;
         if (p === "free") { switchTab("automatic"); return; }
+        if (p === "creator" || p === "pro") { startRazorpayCheckout(p); return; }
         $("wplan").value = p;
-        $("paymentSummary").textContent = p === "pro" ? "Pro — ₹749/month · 100 reviews/month." : p === "trial" ? "7-day Trial — ₹0 for 7 days · 10 reviews." : "Creator — ₹399/month · 30 reviews/month.";
+        $("paymentSummary").textContent = "7-day Trial — ₹0 for 7 days · 10 reviews.";
         switchTab("payments");
         $("wname").focus();
       };
     });
-    $("wplan").onchange = () => { $("paymentSummary").textContent = $("wplan").value === "pro" ? "Pro — ₹749/month · 100 reviews/month." : $("wplan").value === "trial" ? "7-day Trial — ₹0 for 7 days · 10 reviews." : "Creator — ₹399/month · 30 reviews/month."; };
+    $("wplan").onchange = () => { $("paymentSummary").textContent = $("wplan").value === "pro" ? "Pro — ₹749 · 100 reviews/month · 30 days access." : $("wplan").value === "trial" ? "7-day Trial — ₹0 for 7 days · 10 reviews." : "Creator — ₹399 · 30 reviews/month · 30 days access."; };
     $("waitlistBtn").onclick = async () => {
       showError("");
       const name = $("wname").value.trim();
