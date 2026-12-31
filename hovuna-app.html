@@ -952,9 +952,45 @@
       input,select,textarea{background:#fff !important;color:var(--text) !important}
       button.ghost{background:#fff !important;color:var(--text) !important}
     }
+
+    /* Landing vs signed-in app + one Review box */
+    body.signed-in .hero,body.signed-in .marketing,
+    body.signed-out.app-open .hero,body.signed-out.app-open .marketing{display:none !important}
+    body.signed-out:not(.app-open) .page{display:none !important}
+    .pricing-preview{margin-top:52px}
+    .pricing-preview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0 22px}
+    .pricing-preview-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px}
+    .pricing-preview-card.hot{border:2px solid var(--primary)}
+    .pricing-preview-card h3{margin:0 0 6px !important;font-size:15px !important}
+    .pricing-preview-card .amount{font-size:24px;font-weight:800;letter-spacing:-.03em;margin:4px 0}
+    .pricing-preview-card p{color:var(--muted);font-size:13.5px;line-height:1.55;margin:6px 0 0}
+    .pricing-preview-actions{display:flex;gap:12px;flex-wrap:wrap}
+    .review-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#f5f2ff;
+      border:1px solid var(--border);border-radius:14px;padding:5px;margin:18px 0 6px}
+    .review-tabs button{background:transparent !important;border:0 !important;color:var(--primary-dark) !important;
+      box-shadow:none !important;padding:11px 8px !important;font-size:14px !important}
+    .review-tabs button.on{background:#fff !important;box-shadow:0 4px 14px -8px rgba(76,29,149,.45) !important}
+    .review-panel{margin-top:8px}
+    .review-panel[hidden]{display:none !important}
+    .more-options{margin-top:18px;border:1px solid var(--border);border-radius:14px;padding:14px 16px;background:#fbfaff}
+    .more-options summary{cursor:pointer;font-weight:700;color:var(--primary-dark);font-size:14px}
+    .more-options[open] summary{margin-bottom:6px}
+    .review-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .review-actions .primary{flex:1 1 220px}
+    @media (max-width:860px){.pricing-preview-grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:560px){.pricing-preview-grid{grid-template-columns:1fr}.review-tabs button{font-size:12.5px !important;padding:10px 3px !important}}
   </style>
 </head>
-<body>
+<body class="signed-out">
+  <script>
+    try {
+      var hovunaToken = localStorage.getItem("hovuna_token") || "";
+      if (hovunaToken.split(".").length === 3) {
+        document.body.classList.remove("signed-out");
+        document.body.classList.add("signed-in", "app-open");
+      }
+    } catch (e) {}
+  </script>
 
   <!-- Bright Violet-Teal Pure CSS Splash Screen -->
   <div id="splash-screen" aria-hidden="true">
@@ -977,7 +1013,7 @@
     </div>
   </header>
 
-  <section class="hero" aria-label="Hovuna introduction">
+  <section class="hero" id="landingHero" aria-label="Hovuna introduction">
     <div class="hero-copy">
       <span class="hero-eyebrow">AI Creator Coach</span>
       <h1>Know your score before you post.</h1>
@@ -986,7 +1022,7 @@
         <div class="hero-cta" id="heroCta">
           <button id="heroSignupBtn" type="button">Sign up free</button>
         </div>
-        <button id="heroTryBtn" type="button" onclick="switchTab('automatic')">Try a review</button>
+        <button id="heroTryBtn" type="button" onclick="openReview('upload')">Try a review</button>
       </div>
       <p class="hero-trust"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>3 free reviews · No card needed</p>
     </div>
@@ -1002,7 +1038,7 @@
     </div>
   </section>
 
-  <section class="marketing" aria-label="What Hovuna checks">
+  <section class="marketing" id="landingMarketing" aria-label="What Hovuna checks">
     <p class="section-eyebrow">What Hovuna checks</p>
     <h2>Every part that decides whether viewers stay</h2>
     <p class="section-sub">One clear score, broken down into the four things you can actually fix before publishing.</p>
@@ -1049,6 +1085,22 @@
         <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Faceless channels that live or die by the hook</li>
       </ul>
     </div>
+
+    <div class="pricing-preview" aria-label="Hovuna pricing preview">
+      <p class="section-eyebrow">Pricing</p>
+      <h2>Start free. Pay once only if you need more.</h2>
+      <p class="section-sub">No auto-charge. Paid plans are one payment for 30 days — you choose if and when to buy again.</p>
+      <div class="pricing-preview-grid">
+        <article class="pricing-preview-card"><h3>Free</h3><p class="amount">₹0</p><p>3 reviews/month. No card needed.</p></article>
+        <article class="pricing-preview-card"><h3>7-day Trial</h3><p class="amount">₹0</p><p>10 reviews in 7 days. No card, no auto-charge.</p></article>
+        <article class="pricing-preview-card hot"><h3>Creator</h3><p class="amount">₹399</p><p>30 reviews/month. Pay once for 30 days.</p></article>
+        <article class="pricing-preview-card"><h3>Pro</h3><p class="amount">₹749</p><p>100 reviews/month. Pay once for 30 days.</p></article>
+      </div>
+      <div class="pricing-preview-actions">
+        <button id="landingSignupBtn" class="primary" type="button">Sign up free</button>
+        <button id="landingPricingBtn" class="ghost" type="button">See full pricing</button>
+      </div>
+    </div>
   </section>
 
 
@@ -1089,88 +1141,86 @@
     </div>
   </div>
 
-  <!-- Page bar: Automatic first, pricing/payments last -->
-  <nav>
-    <button type="button" class="tab on" data-t="automatic"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 12.5H11L9.5 22 19 10.5h-6.5L13 2z"/></svg></span><span>Automatic</span></button>
-    <button type="button" class="tab" data-t="manual"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span><span>Manual</span></button>
+  <!-- Bottom navigation: Review, Trends, History, Pricing, Account -->
+  <nav aria-label="Hovuna">
+    <button type="button" class="tab on" data-t="automatic"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 12.5H11L9.5 22 19 10.5h-6.5L13 2z"/></svg></span><span>Review</span></button>
     <button type="button" class="tab" data-t="trends"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 3 6-8"/><path d="M14 6h4v4"/></svg></span><span>Trends</span></button>
     <button type="button" class="tab" data-t="history"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span>History (<span id="hcount">0</span>)</span></button>
     <button type="button" class="tab" data-t="pricing"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9l4-6z"/><path d="M2 9h20M12 21 8 9l2.5-6M12 21l4-12-2.5-6"/></svg></span><span>Pricing</span></button>
-    <button type="button" class="tab" data-t="payments"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><span>Payments</span></button>
+    <button type="button" class="tab" data-t="payments"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span>Account</span></button>
   </nav>
   <div id="errBox" class="err hidden"></div>
-  <script>
-    function switchTab(t){
-      document.querySelectorAll(".tab,.page").forEach(function(e){e.classList.remove("on");});
-      var b=document.querySelector('.tab[data-t="'+t+'"]'); if(b)b.classList.add("on");
-      var pg=document.getElementById(t); if(pg)pg.classList.add("on");
-      window.scrollTo(0,0);
-    }
-    document.querySelectorAll(".tab").forEach(function(b){
-      b.addEventListener("click",function(){switchTab(b.dataset.t);});
-    });
-  </script>
 
-  <!-- ==================== AUTOMATIC PAGE ==================== -->
+  <!-- ==================== REVIEW (one box: upload / link / script) ==================== -->
   <main id="automatic" class="page on">
-      <!-- Automatic — No Typing -->
-      <section class="card">
-        <h2>Automatic — no typing</h2>
-        <label for="alang">Language</label>
-        <select id="alang"></select>
+    <section class="card review-box">
+      <h2>Get your score</h2>
+      <p class="note">Upload a video, paste a link, or check your script before shooting.</p>
+      <div class="review-tabs" role="tablist" aria-label="Review type">
+        <button type="button" class="review-mode on" data-review-mode="upload" role="tab" aria-selected="true">Upload video</button>
+        <button type="button" class="review-mode" data-review-mode="link" role="tab" aria-selected="false">Paste link</button>
+        <button type="button" class="review-mode" data-review-mode="script" role="tab" aria-selected="false">Check script</button>
+      </div>
+
+      <label for="alang">Language</label>
+      <select id="alang"></select>
+
+      <div id="uploadPanel" class="review-panel">
         <label class="upload" style="margin-top:12px;">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-          Upload your video
-          <small>Review starts automatically · MP4, MOV or WebM up to 15 MB</small>
+          Upload video — get my score
+          <small>Review starts automatically · MP4, MOV or WebM up to 50 MB</small>
           <input type="file" id="vfile" accept="video/mp4,video/quicktime,video/webm,audio/mpeg,audio/wav,audio/x-wav,audio/mp4" hidden />
         </label>
         <div id="frames"></div>
-        <p class="note" id="astatus">MP4/MOV/WebM or MP3/WAV up to 15 MB (up to 10 minutes). Link reviews use the title, caption and channel details — upload the file for a full review.</p>
-        <div class="or">OR PASTE LINK</div>
-        <div class="row">
-          <input id="link" type="url" placeholder="YouTube / Instagram / Facebook link" />
-          <button id="fetchBtn" class="primary">Fetch &amp; review</button>
-        </div>
-        <label for="acompetitor">Competitor video link or title (optional — compare)</label>
-        <input id="acompetitor" placeholder="Competitor link/title — report will compare hook, title and packaging" />
-        <div id="linkMeta" class="item-row hidden"></div>
-      </section>
-    <p class="note usageText"></p>
-    <section class="card hidden" id="report" style="margin-top:12px;"></section>
-  </main>
+        <p class="note" id="astatus">MP4/MOV/WebM or MP3/WAV up to 50 MB (up to 10 minutes). Link reviews use the title, caption and channel details — upload the file for a full review.</p>
+      </div>
 
-  <!-- ==================== MANUAL PAGE ==================== -->
-  <main id="manual" class="page">
-      <!-- Manual — Paste Script -->
-      <section class="card">
-        <h2>Manual — before-shoot script score</h2><p class="note"><strong>Check before you shoot:</strong> paste your script and get a score, first-3-seconds hook rewrite, voice + subtitle check and thumbnail A/B advice — before recording.</p>
-        <div class="row">
-          <div>
-            <label for="mlang">Your language</label>
-            <select id="mlang"></select>
-          </div>
-          <div>
-            <label for="mplat">Platform</label>
-            <select id="mplat">
-              <option value="youtube_shorts">YouTube Short</option>
-              <option value="instagram_reel">Instagram Reel</option>
-              <option value="facebook_reel">Facebook Reel</option>
-            </select>
-          </div>
+      <div id="linkPanel" class="review-panel" hidden>
+        <label for="link">Video link</label>
+        <input id="link" type="url" placeholder="YouTube / Instagram / Facebook link" />
+        <div class="review-actions">
+          <button id="fetchBtn" class="primary" type="button">Get my score</button>
         </div>
-        <label for="mtitle">Title</label>
-        <input id="mtitle" placeholder="Video title" />
+        <div id="linkMeta" class="item-row hidden"></div>
+      </div>
+
+      <div id="manual" class="review-panel" hidden>
+        <p class="note"><strong>Check before you shoot:</strong> paste your script and get a score, first-3-seconds hook rewrite, voice + subtitle check and thumbnail A/B advice — before recording.</p>
         <label for="mscript">Script / transcript</label>
         <textarea id="mscript" rows="6" placeholder="Paste your script in Tamil, Hindi, Telugu, English, Tanglish, Hinglish…"></textarea>
-        <label for="mcompetitor">Competitor video link or title (optional — compare)</label>
-        <input id="mcompetitor" placeholder="Paste competitor YouTube / Instagram link or title to compare against" />
-        <div class="row" style="margin-top:10px;">
-          <button id="micBtn" class="ghost" type="button">Dictate</button>
-          <button id="sampleBtn" class="ghost" type="button">Try sample</button>
-          <button id="reviewBtn" class="primary" type="button">Review</button>
+        <div class="review-actions">
+          <button id="reviewBtn" class="primary" type="button">Get my score</button>
         </div>
-      </section>
+        <details class="more-options">
+          <summary>More options</summary>
+          <label for="mlang">Your language</label>
+          <select id="mlang"></select>
+          <label for="mplat">Platform</label>
+          <select id="mplat">
+            <option value="youtube_shorts">YouTube Short</option>
+            <option value="instagram_reel">Instagram Reel</option>
+            <option value="facebook_reel">Facebook Reel</option>
+          </select>
+          <label for="mtitle">Title (optional)</label>
+          <input id="mtitle" placeholder="Video title" />
+          <label for="mcompetitor">Competitor video link or title (optional — compare)</label>
+          <input id="mcompetitor" placeholder="Paste competitor YouTube / Instagram link or title to compare against" />
+          <div class="row" style="margin-top:10px;">
+            <button id="micBtn" class="ghost" type="button">Dictate</button>
+            <button id="sampleBtn" class="ghost" type="button">Try sample</button>
+          </div>
+        </details>
+      </div>
+
+      <details class="more-options" id="reviewMoreOptions">
+        <summary>More options</summary>
+        <label for="acompetitor">Competitor video link or title (optional — compare)</label>
+        <input id="acompetitor" placeholder="Competitor link/title — report will compare hook, title and packaging" />
+      </details>
+    </section>
     <p class="note usageText"></p>
+    <section class="card hidden" id="report" style="margin-top:12px;"></section>
   </main>
 
   <!-- ==================== TRENDS TAB ==================== -->
@@ -1209,30 +1259,30 @@
       <section class="card">
         <h2>Free</h2>
         <p class="price">₹0</p>
-        <p class="note">3 reviews/month, basic score + hooks.</p>
+        <p class="note">3 reviews/month, basic score + hooks. No card needed.</p>
         <button data-plan="free" class="ghost" style="width:100%;margin-top:12px;">Use Free</button>
       </section>
       <section class="card">
         <h2>7-day Trial</h2>
         <p class="price">₹0 for 7 days</p>
-        <p class="note">10 reviews in 7 days, full report. Then Creator ₹399/month or Pro ₹749/month.</p>
+        <p class="note">10 reviews in 7 days, full report. No card, no auto-charge.</p>
         <button data-plan="trial" class="primary" style="width:100%;margin-top:12px;">Start 7-day Trial</button>
       </section>
       <section class="card hot-card">
         <span class="plan-badge">Most popular</span>
         <h2>Creator</h2>
-        <p class="price">₹399/month</p>
-        <p class="note">30 reviews/month, full report, trends, history, all 17 languages.</p>
+        <p class="price">₹399</p>
+        <p class="note">30 reviews/month, full report, trends, history, all 17 languages. No auto-charge. Pay once for 30 days.</p>
         <button data-plan="creator" class="primary" style="width:100%;margin-top:12px;">Choose Creator</button>
       </section>
       <section class="card">
         <h2>Pro</h2>
-        <p class="price">₹749/month</p>
-        <p class="note">100 reviews/month, priority, competitor check.</p>
+        <p class="price">₹749</p>
+        <p class="note">100 reviews/month, priority, competitor check. No auto-charge. Pay once for 30 days.</p>
         <button data-plan="pro" class="teal" style="width:100%;margin-top:12px;">Choose Pro</button>
       </section>
     </div>
-    <p class="note">Choose a plan to continue on the Payments page. Plain units, never opaque credits.</p>
+    <p class="note">No auto-charge. Pay once for 30 days. Plain units, never opaque credits.</p>
     <section class="card referral-card">
       <h2>Invite a creator — earn free reviews</h2>
       <p class="note">Share your referral link. You get +2 free reviews after your friend signs up with Google and completes their first review — and +5 in total if they buy a plan. Bonus reviews are used only after your monthly plan limit.</p>
@@ -1251,34 +1301,17 @@
   <!-- ==================== PAYMENTS PAGE ==================== -->
   <main id="payments" class="page">
     <section class="card">
-      <h2>Payments</h2>
+      <h2>Account &amp; payments</h2>
+      <p class="note" id="accountStatus">Sign in to see your account and plan.</p>
+      <div class="row" style="margin-top:10px;"><button id="accountAuthBtn" class="ghost" type="button">Sign in / Sign up free</button></div>
       <p class="note" id="paymentSummary">Creator — ₹399 · 30 reviews/month · 30 days access.</p>
       <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:10px;">
         <button id="payCreatorBtn" class="primary" type="button">Pay Creator ₹399</button>
         <button id="payProBtn" class="teal" type="button">Pay Pro ₹749</button>
       </div>
       <p class="note" id="paymentStatus" role="status" style="margin-top:10px;"></p>
-      <p class="note">Pay securely with UPI or card via Razorpay. This buys 30 days of access — it does not auto-renew, and you will not be charged again automatically.</p>
-      <h3 style="margin-top:22px;">Not ready yet? Join the waitlist (no payment taken)</h3>
-      <div class="grid">
-        <div>
-          <label for="wname">Name</label>
-          <input id="wname" placeholder="Your name" />
-        </div>
-        <div>
-          <label for="whandle">Channel / handle (optional)</label>
-          <input id="whandle" placeholder="@yourhandle" />
-        </div>
-      </div>
-      <div class="row" style="margin-top:10px;">
-        <select id="wplan">
-          <option value="trial">7-day Trial (₹0 · 10 reviews)</option>
-          <option value="creator">Creator (₹399/mo · 30 reviews)</option>
-          <option value="pro">Pro (₹749/mo · 100 reviews)</option>
-        </select>
-        <button id="waitlistBtn" class="primary" type="button">Join waitlist</button>
-      </div>
-      <p class="note" id="pricingNote">Plain units, never opaque credits. Your plan activates only after Razorpay payment is verified by the Hovuna server. Failed reviews never count.</p>
+      <p class="note">Pay securely with UPI or card via Razorpay. No auto-charge. Pay once for 30 days — you will not be charged again automatically.</p>
+      <p class="note" id="pricingNote">No auto-charge. Pay once for 30 days. Your plan activates only after Razorpay payment is verified by the Hovuna server. Failed reviews never count.</p>
     </section>
   </main>
 
@@ -1339,7 +1372,7 @@
       ["ne", "Nepali (नेपाली)"],
       ["en", "English"]
     ];
-    const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+    const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
     const ALLOWED_MIME = new Set(["video/mp4","video/quicktime","video/webm","audio/mpeg","audio/wav","audio/x-wav","audio/mp4"]);
 
     const store = {
@@ -1414,18 +1447,72 @@
           if (code === saved) opt.selected = true;
           sel.appendChild(opt);
         });
-        sel.onchange = () => store.set("hovuna_lang", sel.value);
+        sel.onchange = () => {
+          store.set("hovuna_lang", sel.value);
+          ["alang", "mlang"].forEach(otherId => { if (otherId !== id && $(otherId)) $(otherId).value = sel.value; });
+        };
       });
     }
 
-    // --- Navigation ---
-    function switchTab(t) {
+    // --- Navigation: landing for visitors, app after sign-in / Try a review ---
+    let appOpen = false;
+    let reviewMode = "upload";
+    let pendingTab = null;
+    function setReviewMode(mode) {
+      reviewMode = ["upload", "link", "script"].includes(mode) ? mode : "upload";
+      document.querySelectorAll(".review-mode").forEach(b => {
+        const on = b.dataset.reviewMode === reviewMode;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      $("uploadPanel").hidden = reviewMode !== "upload";
+      $("linkPanel").hidden = reviewMode !== "link";
+      $("manual").hidden = reviewMode !== "script";
+      $("reviewMoreOptions").hidden = reviewMode === "script";
+    }
+    function updateLandingState() {
+      document.body.classList.toggle("signed-in", !!authToken);
+      document.body.classList.toggle("signed-out", !authToken);
+      document.body.classList.toggle("app-open", !!authToken || appOpen);
+      const acct = $("accountStatus"), acctBtn = $("accountAuthBtn");
+      if (acct) acct.textContent = authToken
+        ? "Signed in" + ((authUser && (authUser.name || authUser.email)) ? " as " + (authUser.name || authUser.email) : "") + "."
+        : "Sign in to see your account and plan.";
+      if (acctBtn) acctBtn.textContent = authToken ? "Account / sign out" : "Sign in / Sign up free";
+    }
+    function promptSignIn(tab, message) {
+      pendingTab = tab || null;
+      if (message) showError(message);
+      openAuth("signup");
+    }
+    function switchTab(t, mode) {
+      if (t === "manual") { t = "automatic"; mode = "script"; }
+      if (!authToken && ["trends", "history", "payments"].includes(t)) {
+        promptSignIn(t, "Sign up free or sign in first — History, Trends and Account are saved to your account.");
+        return;
+      }
+      appOpen = true;
       document.querySelectorAll(".tab,.page").forEach(e => e.classList.remove("on"));
-      document.querySelector(`.tab[data-t="${t}"]`).classList.add("on");
-      $(t).classList.add("on");
+      const tabBtn = document.querySelector(`.tab[data-t="${t}"]`);
+      if (tabBtn) tabBtn.classList.add("on");
+      if ($(t)) $(t).classList.add("on");
+      if (t === "automatic") setReviewMode(mode || reviewMode);
+      updateLandingState();
+      window.scrollTo(0, 0);
+    }
+    function openReview(mode) { switchTab("automatic", mode || "upload"); }
+    function goHome() {
+      if (authToken) { switchTab("automatic"); return; }
+      appOpen = false;
+      pendingTab = null;
+      document.querySelectorAll(".tab,.page").forEach(e => e.classList.remove("on"));
+      updateLandingState();
+      window.scrollTo(0, 0);
     }
     document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.t)));
-    $("brandHome").onclick = () => switchTab("automatic");
+    document.querySelectorAll(".review-mode").forEach(b =>
+      b.addEventListener("click", () => setReviewMode(b.dataset.reviewMode)));
+    $("brandHome").onclick = goHome;
 
     // --- Usage & state ---
     function renderUsage() {
@@ -1509,6 +1596,7 @@
         acct.classList.add("hidden"); out.classList.add("hidden");
       }
       if (typeof renderReferral === "function") renderReferral();
+      updateLandingState();
     }
     function authStatus(msg, isErr) {
       const n = $("authStatus");
@@ -1522,7 +1610,20 @@
       authUser = user || null;
       if (authToken) store.set("hovuna_token", authToken); else store.remove("hovuna_token");
       if (authUser) store.set("hovuna_user", JSON.stringify(authUser)); else store.remove("hovuna_user");
-      renderAuth();
+      if (authToken) {
+        appOpen = true;
+        renderAuth();
+        const nextTab = pendingTab;
+        pendingTab = null;
+        if (nextTab) switchTab(nextTab);
+        else if (!document.querySelector(".page.on")) switchTab("automatic");
+        else updateLandingState();
+      } else {
+        appOpen = false;
+        pendingTab = null;
+        document.querySelectorAll(".tab,.page").forEach(e => e.classList.remove("on"));
+        renderAuth();
+      }
       loadState();
     }
     async function exchangeWithBackend(path, body, provider) {
@@ -1625,6 +1726,9 @@
     $("authBtn").onclick = () => openAuth("signin");
     $("signupBtn").onclick = () => openAuth("signup");
     $("heroSignupBtn").onclick = () => openAuth("signup");
+    if ($("landingSignupBtn")) $("landingSignupBtn").onclick = () => openAuth("signup");
+    if ($("landingPricingBtn")) $("landingPricingBtn").onclick = () => switchTab("pricing");
+    if ($("accountAuthBtn")) $("accountAuthBtn").onclick = () => openAuth(authToken ? "signin" : "signup");
     $("manualTabSignup").onclick = () => { authStatus(""); setAuthMode("signup"); };
     $("manualTabLogin").onclick = () => { authStatus(""); setAuthMode("signin"); };
     $("manualForm").addEventListener("submit", manualAuth);
@@ -1697,7 +1801,7 @@
     function renderReport(r) {
       const box = $("report");
       const host = document.querySelector(".page.on");
-      if (host && (host.id === "automatic" || host.id === "manual")) host.append(box);
+      if (host && host.id === "automatic") host.append(box);
       clear(box);
       box.classList.remove("hidden");
 
@@ -1775,7 +1879,7 @@
       box.append(el("p", `Predicted score: ${r.score ?? "--"}/100. After posting, open History → Log post results with actual views/likes/shares to compare predicted vs actual.`));
       const comp = (document.getElementById("mcompetitor")||{}).value || (document.getElementById("acompetitor")||{}).value || r.competitor || "";
       box.append(el("h3", "Competitor compare"));
-      box.append(el("p", comp ? ("Compared against: " + comp + " — check their first 3 seconds, title words and cover text; yours must be clearer/faster, not a copy.") : "Add a competitor link/title in Manual or Automatic before review to compare hook, title and cover against a rival video."));
+      box.append(el("p", comp ? ("Compared against: " + comp + " — check their first 3 seconds, title words and cover text; yours must be clearer/faster, not a copy.") : "Add a competitor link/title under More options before review to compare hook, title and cover against a rival video."));
 
       box.append(el("h3", "Share trigger"), el("p", r.shareTrigger || ""));
       box.append(el("h3", "Posting-time experiment"), el("p", r.postingExperiment || ""));
@@ -1817,6 +1921,7 @@
     // --- Manual review ---
     $("sampleBtn").onclick = () => {
       $("mlang").value = "ta";
+      $("alang").value = "ta";
       $("mplat").value = "youtube_shorts";
       $("mtitle").value = "Why petrol prices matter in Chennai";
       $("mscript").value = "Hey guys welcome back to my channel. Today we are going to talk about petrol prices in Chennai and how it affects middle class families every single month.";
@@ -1845,7 +1950,7 @@
         script: $("mscript").value.trim() + (($("mcompetitor") && $("mcompetitor").value.trim()) ? "\n\nCompetitor to compare against (hook/title/cover, do not copy): " + $("mcompetitor").value.trim() : "")
       };
       if (!body.script) { showError("Paste your script first."); return; }
-      if (!authToken) { showError("Sign in first (top-right button) so reviews are scoped to your account."); return; }
+      if (!authToken) { promptSignIn("automatic", "Sign up free to run your review and save it to History. 3 free reviews, no card needed."); return; }
       $("reviewBtn").disabled = true;
       try {
         const report = await api("/reviews/manual", { method: "POST", body: JSON.stringify(body) });
@@ -1858,13 +1963,19 @@
       }
     };
 
-    // --- Automatic Upload (<=15 MB, client frame extraction) ---
+    // --- Upload review (<=50 MB, client frame extraction; file bytes stay in browser) ---
     $("vfile").onchange = async e => {
       showError("");
       const file = e.target.files[0];
       if (!file) return;
-      if (file.size > MAX_UPLOAD_BYTES) { showError("File exceeds 15 MB limit. Review not counted."); return; }
+      if (file.size > MAX_UPLOAD_BYTES) { showError("File exceeds 50 MB limit. Compress or trim it, then try again. Review not counted."); return; }
       if (!ALLOWED_MIME.has(file.type)) { showError("Only MP4/MOV/WebM video or MP3/WAV audio allowed."); return; }
+      if (!authToken) {
+        $("astatus").textContent = "Sign up free to run your review and save it to History. 3 free reviews, no card needed.";
+        e.target.value = "";
+        promptSignIn("automatic", "Sign up free to run your review and save it to History. 3 free reviews, no card needed.");
+        return;
+      }
       $("astatus").textContent = `Selected: ${file.name} (${(file.size/1024/1024).toFixed(2)} MB) — extracting frames…`;
       const framesDiv = $("frames");
       clear(framesDiv);
@@ -1891,7 +2002,7 @@
           URL.revokeObjectURL(url);
         } catch {}
       }
-      if (!authToken) { $("astatus").textContent = "Frames ready. Sign in (top-right) to run your review."; return; }
+      if (!authToken) { $("astatus").textContent = "Sign up free to run your review."; promptSignIn("automatic"); return; }
       try {
         $("astatus").textContent = "Uploading and reviewing your video…";
         const report = await api("/reviews/auto", {
@@ -1918,6 +2029,7 @@
       showError("");
       const url = $("link").value.trim();
       if (!url) { showError("Paste a YouTube, Instagram, or Facebook link."); return; }
+      if (!authToken) { promptSignIn("automatic", "Sign up free to run your review and save it to History. 3 free reviews, no card needed."); return; }
       try {
         const data = await api("/links/fetch", { method: "POST", body: JSON.stringify({ url }) });
         const box = $("linkMeta");
@@ -1941,6 +2053,7 @@
       showError("");
       const niche = $("niche").value.trim();
       if (!niche) { showError("Enter a niche first."); return; }
+      if (!authToken) { promptSignIn("trends", "Sign up free or sign in first to use Trends."); return; }
       const out = $("trendOut");
       clear(out);
       out.append(el("p", "Fetching source-backed ideas…", "note"));
@@ -2019,14 +2132,13 @@
     // server verifies the Razorpay signature. Nothing is granted here.
     function paymentStatus(msg) { const n = $("paymentStatus"); if (n) n.textContent = msg || ""; }
     async function startRazorpayCheckout(plan) {
-      switchTab("payments");
-      $("wplan").value = plan;
+      if (authToken) switchTab("payments");
       $("paymentSummary").textContent = plan === "pro"
-        ? "Pro — ₹749 · 100 reviews/month · 30 days access."
-        : "Creator — ₹399 · 30 reviews/month · 30 days access.";
+        ? "Pro — ₹749 · 100 reviews/month · No auto-charge. Pay once for 30 days."
+        : "Creator — ₹399 · 30 reviews/month · No auto-charge. Pay once for 30 days.";
       if (!authToken) {
         paymentStatus("Sign in first, then tap Pay — your plan is linked to your account.");
-        openAuth();
+        promptSignIn("payments", "Sign up free or sign in first — your plan is linked to your account.");
         return;
       }
       const btns = [$("payCreatorBtn"), $("payProBtn")];
@@ -2090,48 +2202,38 @@
       } catch (e) {
         btns.forEach(b => { if (b) b.disabled = false; });
         paymentStatus(e.status === 501
-          ? "Payments are not switched on yet — no payment was taken. Join the waitlist below."
+          ? "Payments could not be started — no payment was taken. Please try again or contact support."
           : "Could not start payment: " + e.message + " — no payment was taken.");
       }
     }
     $("payCreatorBtn").onclick = () => startRazorpayCheckout("creator");
     $("payProBtn").onclick = () => startRazorpayCheckout("pro");
 
-    // --- Plan choice + waitlist (secondary) ---
+    // --- Plan choice ---
     document.querySelectorAll("[data-plan]").forEach(btn => {
       btn.onclick = () => {
         const p = btn.dataset.plan;
-        if (p === "free") { switchTab("automatic"); return; }
+        if (p === "free") { openReview("upload"); return; }
         if (p === "creator" || p === "pro") { startRazorpayCheckout(p); return; }
-        $("wplan").value = p;
-        $("paymentSummary").textContent = "7-day Trial — ₹0 for 7 days · 10 reviews.";
+        $("paymentSummary").textContent = "7-day Trial — ₹0 for 7 days · 10 reviews · No card, no auto-charge.";
+        if (!authToken) {
+          promptSignIn("payments", "Sign up free to start your 7-day Trial. No card, no auto-charge.");
+          return;
+        }
         switchTab("payments");
-        $("wname").focus();
+        paymentStatus("7-day Trial selected: 10 reviews in 7 days. No card, no auto-charge.");
       };
     });
-    $("wplan").onchange = () => { $("paymentSummary").textContent = $("wplan").value === "pro" ? "Pro — ₹749 · 100 reviews/month · 30 days access." : $("wplan").value === "trial" ? "7-day Trial — ₹0 for 7 days · 10 reviews." : "Creator — ₹399 · 30 reviews/month · 30 days access."; };
-    $("waitlistBtn").onclick = async () => {
-      showError("");
-      const name = $("wname").value.trim();
-      if (!name) { $("pricingNote").textContent = "Please enter your name to join the waitlist."; return; }
-      try {
-        await api("/waitlist", {
-          method: "POST",
-          body: JSON.stringify({
-            name,
-            language: $("mlang").value,
-            handle: $("whandle").value.trim() || undefined,
-            planInterest: $("wplan").value
-          })
-        });
-        $("pricingNote").textContent = "Added to launch waitlist! No payment was taken.";
-      } catch (e) {
-        $("pricingNote").textContent = "Waitlist submit failed: " + e.message;
-      }
-    };
 
     // Init
     populateLanguages();
+    setReviewMode("upload");
+    if (authToken) { appOpen = true; switchTab("automatic"); }
+    else {
+      appOpen = false;
+      document.querySelectorAll(".tab,.page").forEach(e => e.classList.remove("on"));
+      updateLandingState();
+    }
     loadState();
   </script>
 </body>
