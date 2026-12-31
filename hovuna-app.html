@@ -847,8 +847,8 @@
     </div>
     <p class="note">Choose a plan to continue on the Payments page. Plain units, never opaque credits.</p>
     <section class="card" style="margin-top:14px;">
-      <h2>🎁 Invite a creator — both get +2 free reviews</h2>
-      <p class="note">Share your referral link. When your friend signs up and completes their first review, you both get +2 free reviews (bonus is credited by the backend after verification — not granted on this page).</p>
+      <h2>🎁 Invite a creator — earn free reviews</h2>
+      <p class="note">Share your referral link. You get +2 free reviews after your friend signs up with Google and completes their first review — and +5 in total if they buy a plan. Bonus reviews are used only after your monthly plan limit.</p>
       <div class="row" style="margin-top:10px;">
         <input id="refLink" type="text" readonly placeholder="Sign in to get your referral link" style="flex:1;" />
         <button id="refCopyBtn" class="ghost" type="button">Copy link</button>
@@ -966,7 +966,9 @@
       store.remove("hovuna_token");
       store.remove("hovuna_user");
     }
-    let state = { reviews: [], usageThisMonth: 0, plan: "free" };
+    let state = { reviews: [], usageThisMonth: 0, plan: "free",
+                  bonusReviews: 0, referralCode: null, referralLink: null,
+                  referralsCount: 0, referralBonusEarned: 0 };
     let rec = null;
 
     // --- Safe DOM helpers (XSS-safe by construction: textContent only) ---
@@ -1030,8 +1032,10 @@
     // --- Usage & state ---
     function renderUsage() {
       const p = PLANS[state.plan] || PLANS.free;
+      const bonus = Math.max(0, Number(state.bonusReviews) || 0);
       const rem = Math.max(0, p.reviewsPerMonth - (state.usageThisMonth || 0));
-      document.querySelectorAll(".usageText").forEach(n => n.textContent = `${p.label}: ${state.usageThisMonth || 0}/${p.reviewsPerMonth} reviews used this month (${rem} left). Failed reviews never count.`);
+      const bonusText = bonus > 0 ? ` + ${bonus} bonus review${bonus === 1 ? "" : "s"} left` : "";
+      document.querySelectorAll(".usageText").forEach(n => n.textContent = `${p.label}: ${state.usageThisMonth || 0}/${p.reviewsPerMonth} reviews used this month (${rem} left${bonusText}). Failed reviews never count.`);
       $("hcount").textContent = String(state.reviews.length);
     }
 
@@ -1042,10 +1046,16 @@
         state = {
           reviews: Array.isArray(data.reviews) ? data.reviews : [],
           usageThisMonth: Number(data.usageThisMonth || 0),
-          plan: PLANS[data.plan] ? data.plan : "free"
+          plan: PLANS[data.plan] ? data.plan : "free",
+          bonusReviews: Math.max(0, Number(data.bonusReviews) || 0),
+          referralCode: data.referralCode || null,
+          referralLink: data.referralLink || null,
+          referralsCount: Number(data.referralsCount ?? data.referrals?.count) || 0,
+          referralBonusEarned: Number(data.referralBonusEarned ?? data.referrals?.earned) || 0
         };
         renderUsage();
         renderHistory();
+        if (typeof renderReferral === "function") renderReferral();
       } catch (e) {
         showError("Backend not connected yet (" + e.message + "). Run backend/server.example.js to enable live reviews.");
         renderUsage();
@@ -1102,6 +1112,7 @@
       try {
         const data = await api(path, { method: "POST", body: JSON.stringify(body) });
         if (!data || !data.token) throw new Error("Backend did not return a session token.");
+        if (provider === "Google") store.remove("hovuna_incoming_ref");
         setSession(data.token, Object.assign({ provider }, data.user || {}));
         authStatus("Signed in with " + provider + ".");
         setTimeout(closeAuth, 600);
@@ -1134,7 +1145,8 @@
           client_id: AUTH_CONFIG.googleClientId,
           callback: resp => {
             btn.disabled = false;
-            if (resp && resp.credential) exchangeWithBackend("/auth/google", { idToken: resp.credential }, "Google");
+            if (resp && resp.credential) exchangeWithBackend("/auth/google",
+              { idToken: resp.credential, ref: store.get("hovuna_incoming_ref") || undefined }, "Google");
             else authStatus("Google sign-in was cancelled.", true);
           }
         });
@@ -1180,20 +1192,14 @@
     renderAuth();
 
     // --- Share report + referral (free reviews) ---
-    function referralCode() {
-      let code = store.get("hovuna_ref_code");
-      if (!code) {
-        code = "HOV" + Math.random().toString(36).slice(2, 8).toUpperCase();
-        store.set("hovuna_ref_code", code);
-      }
-      return code;
-    }
+    function referralCode() { return state.referralCode || null; }
     function referralLink() {
-      const base = location.origin + location.pathname;
-      return base + "?ref=" + encodeURIComponent(referralCode());
+      if (state.referralLink) return state.referralLink;
+      return state.referralCode
+        ? "https://hovuna.com/?ref=" + encodeURIComponent(state.referralCode) : "";
     }
     function inviteText() {
-      return "Try Hovuna — check your video/script before posting and get a score + fixes. Use my link and we both get +2 free reviews: " + referralLink();
+      return "Try Hovuna — check your video/script before posting and get a score + fixes: " + referralLink();
     }
     async function doShare(text, btn, doneLabel) {
       try {
@@ -1208,9 +1214,17 @@
     function renderReferral() {
       const input = $("refLink"); if (!input) return;
       input.value = authToken ? referralLink() : "";
-      $("refStatus").textContent = authToken
-        ? "Your code: " + referralCode() + " · +2 free reviews for you and your friend after their first review."
-        : "Sign in with Google to activate your referral link.";
+      if (!authToken) {
+        $("refStatus").textContent = "Sign in with Google to activate your referral link.";
+      } else if (!referralCode()) {
+        $("refStatus").textContent = "Loading your referral link…";
+      } else {
+        $("refStatus").textContent = "Your code: " + referralCode() +
+          " · You get +2 free reviews after your friend's first review, +5 in total if they buy." +
+          " Referrals: " + (state.referralsCount || 0) +
+          " · Bonus earned: " + (state.referralBonusEarned || 0) +
+          " · Bonus left: " + (state.bonusReviews || 0) + ".";
+      }
     }
     $("refCopyBtn").onclick = async () => {
       if (!authToken) { $("refStatus").textContent = "Sign in first to get your referral link."; return; }
@@ -1343,12 +1357,12 @@
       act.append(copyBtn);
       const shareBtn = el("button", "Share report", "primary");
       shareBtn.onclick = () => doShare(
-        `My Hovuna score: ${r.score ?? "--"}/100 — ${r.title || ""}\nFix first: ${r.fixFirst || ""}\nCheck yours before posting (we both get +2 free reviews): ${referralLink()}`,
+        `My Hovuna score: ${r.score ?? "--"}/100 — ${r.title || ""}\nFix first: ${r.fixFirst || ""}\nCheck yours before posting: ${referralLink()}`,
         shareBtn
       );
       const whatsBtn = el("button", "WhatsApp report", "teal");
       whatsBtn.onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(
-        `My Hovuna score: ${r.score ?? "--"}/100 — ${r.title || ""}\nFix first: ${r.fixFirst || ""}\nCheck yours before posting (we both get +2 free reviews): ${referralLink()}`
+        `My Hovuna score: ${r.score ?? "--"}/100 — ${r.title || ""}\nFix first: ${r.fixFirst || ""}\nCheck yours before posting: ${referralLink()}`
       ), "_blank", "noopener");
       act.append(shareBtn, whatsBtn);
       box.append(act);
