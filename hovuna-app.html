@@ -629,7 +629,7 @@
       .card{color:#171233 !important}
     }
 
-    /* --- Sign-in modal (Google / Facebook / dev fallback) --- */
+    /* --- Sign-in modal (Google + manual email/password) --- */
     .auth-backdrop{position:fixed;inset:0;z-index:10000;background:rgba(23,18,51,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px}
     .auth-backdrop.hidden{display:none}
     .auth-modal{background:#fff;color:#171233;width:100%;max-width:400px;border-radius:26px;padding:26px 24px 22px;box-shadow:0 30px 80px -20px rgba(23,18,51,.55);position:relative;animation:authIn .25s ease}
@@ -642,8 +642,6 @@
     .social-btn:disabled{opacity:.6;cursor:wait;transform:none}
     .social-btn.google{background:#fff;color:#1f1f1f;border:1.5px solid #dadce0}
     .social-btn.google:hover{box-shadow:0 8px 22px -10px rgba(0,0,0,.35)}
-    .social-btn.facebook{background:#1877f2;color:#fff;border:1.5px solid #1877f2}
-    .social-btn.facebook:hover{box-shadow:0 10px 24px -10px rgba(24,119,242,.8)}
     .social-ico{flex:0 0 auto;display:inline-flex}
     .auth-or{display:flex;align-items:center;gap:12px;color:#8b84ad;font-size:12px;font-weight:700;letter-spacing:.08em;margin:16px 0 12px}
     .auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:#e3dcff}
@@ -652,6 +650,38 @@
     .auth-status{margin:12px 0 0;font-size:13px;line-height:1.45;color:#5b21b6;text-align:center}
     .auth-status.err{color:#991b1b}
     .auth-account{background:#f0ebff;border-radius:15px;padding:13px 15px;margin-bottom:14px;font-size:14px;line-height:1.5;word-break:break-word}
+    /* Sign up free header + hero CTA, manual email auth */
+    .header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    #signupBtn{background:linear-gradient(92deg,#7c3aed,#8b5cf6);color:#fff;border:1px solid #7c3aed;
+      padding:8px 14px;font-size:12.5px;border-radius:999px;box-shadow:0 10px 24px -12px rgba(124,58,237,.8);cursor:pointer}
+    #authBtn{border-radius:999px;cursor:pointer}
+    .hero-cta{position:relative;z-index:1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+    .hero-cta button{background:linear-gradient(92deg,#7c3aed,#8b5cf6);color:#fff;border:0;
+      padding:13px 22px;border-radius:999px;font-size:15px;font-weight:800;cursor:pointer;
+      box-shadow:0 16px 34px -14px rgba(124,58,237,.85)}
+    .hero-cta span{color:#6b6490;font-size:13px;font-weight:600}
+    .auth-modal{max-height:calc(100dvh - 36px);overflow-y:auto}
+    .manual-toggle{display:flex;background:#f0ebff;border:1px solid #ddd2ff;border-radius:999px;padding:4px;margin-bottom:14px}
+    .manual-toggle button{flex:1;border:0;background:transparent;color:#6d28d9;padding:9px 10px;
+      border-radius:999px;font:700 14px "Public Sans",system-ui,sans-serif;cursor:pointer}
+    .manual-toggle button.on{background:#fff;color:#5b21b6;box-shadow:0 4px 14px -6px rgba(91,33,182,.45)}
+    .manual-form label{display:block;margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.05em;
+      text-transform:uppercase;color:#6b6490}
+    .manual-form input{width:100%;box-sizing:border-box;margin-bottom:12px;padding:13px 14px;
+      border:1.5px solid #ddd2ff;border-radius:15px;background:#f7f4ff;color:#171233;font-size:15px}
+    .manual-form input:focus{outline:0;border-color:#7c3aed;background:#fff;box-shadow:0 0 0 4px rgba(124,58,237,.14)}
+    .manual-submit{width:100%;background:linear-gradient(92deg,#7c3aed,#8b5cf6);color:#fff;border:0;
+      padding:13px 16px;border-radius:15px;font:800 15px "Public Sans",system-ui,sans-serif;cursor:pointer}
+    .manual-submit:disabled{opacity:.6;cursor:wait}
+    .forgot-link{display:block;margin:10px auto 0;background:none;border:0;color:#6d28d9;
+      font:600 13px "Public Sans",system-ui,sans-serif;cursor:pointer;text-decoration:underline}
+    @media (max-width:560px){
+      .tagline{display:none}
+      .header-meta{gap:6px}
+      #signupBtn,#authBtn{padding:8px 11px !important;font-size:12px !important}
+      .hero-cta button{width:100%}
+      .hero-cta span{width:100%;text-align:center}
+    }
 
   </style>
 </head>
@@ -671,7 +701,10 @@
     </div>
     <div class="header-meta">
       <p class="tagline">Post better, grow faster.</p>
-      <button id="authBtn" class="ghost" style="padding:7px 12px;font-size:12px;">Sign in</button>
+      <div class="header-actions">
+        <button id="authBtn" class="ghost" type="button" style="padding:7px 12px;font-size:12px;">Sign in</button>
+        <button id="signupBtn" type="button">Sign up free</button>
+      </div>
     </div>
   </header>
 
@@ -679,29 +712,48 @@
     <span class="hero-eyebrow">✦ AI Creator Coach</span>
     <h1>Know your score before you post.</h1>
     <p>Upload a video, paste a link, or check your script before shooting — in Tamil and 16 more languages.</p>
+    <div class="hero-cta" id="heroCta">
+      <button id="heroSignupBtn" type="button">Sign up free</button>
+      <span>3 free reviews · No card needed</span>
+    </div>
     <div class="hero-chips"><span>⚡ First-3-seconds hook</span><span>🎬 Before-shoot score</span><span>🖼️ Cover A/B test</span><span>🏆 Competitor compare</span></div>
   </section>
 
 
-  <!-- Sign-in / sign-up modal: Google + Facebook (backend-ready), dev fallback -->
+  <!-- Sign-in / sign-up modal: Google + manual email/password -->
   <div id="authBackdrop" class="auth-backdrop hidden">
     <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
       <button id="authClose" class="auth-close" type="button" aria-label="Close">✕</button>
       <h2 id="authTitle">Welcome to hovuna</h2>
-      <p class="auth-sub">Sign up or sign in to save your reviews, history and plan.</p>
+      <p class="auth-sub" id="authSub">Sign up or sign in to save your reviews, history and plan.</p>
       <div id="authAccount" class="auth-account hidden"></div>
+      <div id="authOptions">
       <button id="googleBtn" class="social-btn google" type="button">
         <span class="social-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg></span>
         Continue with Google
       </button>
       <div id="googleRender" class="hidden" style="display:flex;justify-content:center;margin:4px 0;"></div>
-      <button id="facebookBtn" class="social-btn facebook" type="button">
-        <span class="social-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.3v3h2.4v7h2.8z"/></svg></span>
-        Continue with Facebook
-      </button>
+      <div class="auth-or">OR WITH EMAIL</div>
+      <div class="manual-toggle" role="tablist" aria-label="Email sign up or sign in">
+        <button id="manualTabSignup" type="button" role="tab">Sign up</button>
+        <button id="manualTabLogin" type="button" role="tab">Sign in</button>
+      </div>
+      <form class="manual-form" id="manualForm" novalidate>
+        <div id="manualNameWrap">
+          <label for="manualName">Name</label>
+          <input id="manualName" type="text" autocomplete="name" placeholder="Your name" />
+        </div>
+        <label for="manualEmail">Email</label>
+        <input id="manualEmail" type="email" autocomplete="email" placeholder="you@example.com" />
+        <label for="manualPassword">Password</label>
+        <input id="manualPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters" />
+        <button id="manualSubmit" class="manual-submit" type="submit">Create free account</button>
+        <button id="forgotPassword" class="forgot-link" type="button">Forgot password?</button>
+      </form>
+      </div>
       <button id="authSignOut" class="social-btn google hidden" type="button">Sign out</button>
       <p id="authStatus" class="auth-status" role="status"></p>
-      <p class="auth-note">No password is stored by hovuna. Google/Facebook verify you, then the hovuna backend issues your session.</p>
+      <p class="auth-note">Google verifies you, or sign up with email and password. Your password is sent only to the hovuna backend to verify your account — it is never stored in this browser.</p>
     </div>
   </div>
 
@@ -910,9 +962,9 @@
     // googleClientId is the PUBLIC OAuth Web Client ID from Google Cloud
     // Console (same value as backend GOOGLE_CLIENT_ID; it is not a secret).
     // Fill after creating it, or inject before this script:
-    // window.HOVUNA_AUTH_CONFIG = { googleClientId: "...", facebookAppId: "..." }
+    // window.HOVUNA_AUTH_CONFIG = { googleClientId: "..." }
     const AUTH_CONFIG = Object.assign(
-      { googleClientId: "263240045999-dgpjar7fu4oq88oco6hbah0pfrmug8m5.apps.googleusercontent.com", facebookAppId: "" },
+      { googleClientId: "263240045999-dgpjar7fu4oq88oco6hbah0pfrmug8m5.apps.googleusercontent.com" },
       window.HOVUNA_AUTH_CONFIG || {}
     );
     const PLANS = {
@@ -1063,12 +1115,13 @@
       }
     }
 
-    // --- Auth: Google / Facebook ---
+    // --- Auth: Google + manual email/password ---
     // Flow: provider verifies the user in the browser -> frontend sends the
     // provider credential to the backend -> backend verifies it server-side,
     // creates/finds the user, and returns { token, user:{name,email,provider} }.
     // Expected endpoints: POST /auth/google { idToken }
-    //                     POST /auth/facebook { accessToken }
+    //                     POST /auth/manual/signup { name, email, password, ref }
+    //                     POST /auth/manual/login { email, password }
     // The returned token is then sent as Bearer on every API call (see api()).
     let authUser = null;
     try { authUser = JSON.parse(store.get("hovuna_user") || "null"); } catch {}
@@ -1077,8 +1130,30 @@
       const name = (authUser && (authUser.name || authUser.email)) || authToken;
       return String(name).slice(0, 18);
     }
+    let authMode = "signin";
+    function setAuthMode(mode) {
+      authMode = mode === "signup" ? "signup" : "signin";
+      const signup = authMode === "signup";
+      if (!authToken) {
+        $("authTitle").textContent = signup ? "Create your free account" : "Welcome back";
+        $("authSub").textContent = signup
+          ? "Sign up free to save your reviews, history and plan. 3 free reviews, no card needed."
+          : "Sign in to save your reviews, history and plan.";
+      }
+      $("manualTabSignup").classList.toggle("on", signup);
+      $("manualTabLogin").classList.toggle("on", !signup);
+      $("manualNameWrap").classList.toggle("hidden", !signup);
+      $("manualSubmit").textContent = signup ? "Create free account" : "Sign in with email";
+      $("manualPassword").autocomplete = signup ? "new-password" : "current-password";
+      $("forgotPassword").classList.toggle("hidden", signup);
+    }
     function renderAuth() {
       $("authBtn").textContent = authLabel();
+      $("signupBtn").classList.toggle("hidden", !!authToken);
+      $("heroCta").classList.toggle("hidden", !!authToken);
+      $("authOptions").classList.toggle("hidden", !!authToken);
+      if (authToken) { $("authTitle").textContent = "Your account"; $("authSub").textContent = "You are signed in to hovuna."; }
+      else setAuthMode(authMode);
       const acct = $("authAccount"), out = $("authSignOut");
       if (authToken) {
         acct.textContent = "Signed in" + (authUser && authUser.provider ? " with " + authUser.provider : "") +
@@ -1094,7 +1169,7 @@
       n.textContent = msg || "";
       n.classList.toggle("err", !!isErr);
     }
-    function openAuth() { authStatus(""); renderAuth(); $("authBackdrop").classList.remove("hidden"); }
+    function openAuth(mode) { authStatus(""); setAuthMode(mode || "signin"); renderAuth(); if (!authToken) setAuthMode(authMode); $("authBackdrop").classList.remove("hidden"); }
     function closeAuth() { $("authBackdrop").classList.add("hidden"); }
     function setSession(token, user) {
       authToken = token || "";
@@ -1165,29 +1240,54 @@
         });
       } catch (e) { btn.disabled = false; authStatus(e.message, true); }
     }
-    async function facebookSignIn() {
-      if (!AUTH_CONFIG.facebookAppId) {
-        authStatus("Facebook sign-in is not available yet. Please continue with Google.", true);
-        return;
-      }
-      const btn = $("facebookBtn"); btn.disabled = true; authStatus("Opening Facebook…");
+    async function manualAuth(e) {
+      e.preventDefault();
+      const signup = authMode === "signup";
+      const name = $("manualName").value.trim();
+      const email = $("manualEmail").value.trim();
+      const password = $("manualPassword").value;
+      if (signup && !name) { authStatus("Please enter your name.", true); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { authStatus("Please enter a valid email address.", true); return; }
+      if (!password) { authStatus("Please enter your password.", true); return; }
+      if (signup && password.length < 8) { authStatus("Password must be at least 8 characters.", true); return; }
+      const btn = $("manualSubmit"); btn.disabled = true;
+      authStatus(signup ? "Creating your account…" : "Signing you in…");
       try {
-        await loadScript("https://connect.facebook.net/en_US/sdk.js");
-        window.FB.init({ appId: AUTH_CONFIG.facebookAppId, cookie: true, xfbml: false, version: "v21.0" });
-        window.FB.login(resp => {
-          btn.disabled = false;
-          const token = resp && resp.authResponse && resp.authResponse.accessToken;
-          if (token) exchangeWithBackend("/auth/facebook", { accessToken: token }, "Facebook");
-          else authStatus("Facebook sign-in was cancelled.", true);
-        }, { scope: "public_profile,email" });
-      } catch (e) { btn.disabled = false; authStatus(e.message, true); }
+        const body = signup
+          ? { name, email, password, ref: store.get("hovuna_incoming_ref") || undefined }
+          : { email, password };
+        const data = await api(signup ? "/auth/manual/signup" : "/auth/manual/login",
+          { method: "POST", body: JSON.stringify(body) });
+        if (!data || !data.token) throw new Error("Backend did not return a session token.");
+        if (signup) store.remove("hovuna_incoming_ref");
+        $("manualPassword").value = "";
+        setSession(data.token, Object.assign({ provider: "Email" }, data.user || {}));
+        authStatus(signup ? "Account created. Welcome to hovuna!" : "Signed in with email.");
+        setTimeout(closeAuth, 600);
+      } catch (err) {
+        let msg;
+        if (err.status === 404 || err.status === 501)
+          msg = "Email " + (signup ? "sign-up" : "sign-in") + " is not available yet. Please continue with Google.";
+        else if (err.status === 409)
+          msg = "An account with this email already exists. Please sign in instead.";
+        else if (err.status === 401)
+          msg = "Incorrect email or password. Please try again.";
+        else msg = (signup ? "Sign-up" : "Sign-in") + " failed: " + err.message;
+        authStatus(msg, true);
+      } finally { btn.disabled = false; }
     }
-    $("authBtn").onclick = openAuth;
+    $("authBtn").onclick = () => openAuth("signin");
+    $("signupBtn").onclick = () => openAuth("signup");
+    $("heroSignupBtn").onclick = () => openAuth("signup");
+    $("manualTabSignup").onclick = () => { authStatus(""); setAuthMode("signup"); };
+    $("manualTabLogin").onclick = () => { authStatus(""); setAuthMode("signin"); };
+    $("manualForm").addEventListener("submit", manualAuth);
+    $("forgotPassword").onclick = () =>
+      authStatus("Password reset is coming soon. Please sign in with Google, or contact support if you cannot access your account.", true);
     $("authClose").onclick = closeAuth;
     $("authBackdrop").addEventListener("click", e => { if (e.target === $("authBackdrop")) closeAuth(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeAuth(); });
     $("googleBtn").onclick = googleSignIn;
-    $("facebookBtn").onclick = facebookSignIn;
     $("authSignOut").onclick = () => { setSession("", null); authStatus("Signed out."); };
     renderAuth();
 
