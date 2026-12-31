@@ -694,6 +694,7 @@
         <span class="social-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg></span>
         Continue with Google
       </button>
+      <div id="googleRender" class="hidden" style="display:flex;justify-content:center;margin:4px 0;"></div>
       <button id="facebookBtn" class="social-btn facebook" type="button">
         <span class="social-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.3v3h2.4v7h2.8z"/></svg></span>
         Continue with Facebook
@@ -913,10 +914,12 @@
     // Point API_BASE to your deployed backend/server.example.js (e.g. "https://api.hovuna.com/api/v1")
     let API_BASE = window.HOVUNA_API_BASE || (function(){ try { return localStorage.getItem("hovuna_api_base"); } catch(e){ return null; } })() || "https://hovuna-production.up.railway.app/api/v1";
     // --- Social sign-in config (public IDs only — never put secrets here) ---
-    // Fill these after creating the apps (see setup notes), or inject before this
-    // script: window.HOVUNA_AUTH_CONFIG = { googleClientId: "...", facebookAppId: "..." }
+    // googleClientId is the PUBLIC OAuth Web Client ID from Google Cloud
+    // Console (same value as backend GOOGLE_CLIENT_ID; it is not a secret).
+    // Fill after creating it, or inject before this script:
+    // window.HOVUNA_AUTH_CONFIG = { googleClientId: "...", facebookAppId: "..." }
     const AUTH_CONFIG = Object.assign(
-      { googleClientId: "", facebookAppId: "" },
+      { googleClientId: "263240045999-dgpjar7fu4oq88oco6hbah0pfrmug8m5.apps.googleusercontent.com", facebookAppId: "" },
       window.HOVUNA_AUTH_CONFIG || {}
     );
     const PLANS = {
@@ -1083,8 +1086,11 @@
       loadState();
     }
     async function exchangeWithBackend(path, body, provider) {
-      // Do not send any stale Bearer token on the exchange call.
-      const saved = authToken; authToken = "";
+      // Send the current session (e.g. dev sign-in) with a Google exchange
+      // so the backend links that account — plan and reviews preserved —
+      // to the verified Google identity instead of creating a new user.
+      const saved = authToken;
+      if (provider !== "Google") authToken = "";
       try {
         const data = await api(path, { method: "POST", body: JSON.stringify(body) });
         if (!data || !data.token) throw new Error("Backend did not return a session token.");
@@ -1094,7 +1100,7 @@
       } catch (e) {
         authToken = saved;
         const hint = (e.status === 404 || e.status === 501)
-          ? provider + " sign-in is not wired on the backend yet (" + path + "). Use dev sign-in for this closed test."
+          ? provider + " sign-in is not configured yet. Use dev sign-in for this closed test."
           : provider + " sign-in failed: " + e.message;
         authStatus(hint, true);
       }
@@ -1126,8 +1132,15 @@
         });
         window.google.accounts.id.prompt(n => {
           if (n.isNotDisplayed && n.isNotDisplayed() || n.isSkippedMoment && n.isSkippedMoment()) {
+            // One Tap prompt suppressed (browser/cookies): fall back to
+            // Google's official rendered button in the modal.
             btn.disabled = false;
-            authStatus("Google prompt could not open here. Try again, or use dev sign-in.", true);
+            const slot = $("googleRender");
+            slot.classList.remove("hidden"); slot.innerHTML = "";
+            window.google.accounts.id.renderButton(slot,
+              { type: "standard", theme: "outline", size: "large",
+                text: "continue_with", shape: "pill", width: 320 });
+            authStatus("Tap the Google button below to continue.", false);
           }
         });
       } catch (e) { btn.disabled = false; authStatus(e.message, true); }
