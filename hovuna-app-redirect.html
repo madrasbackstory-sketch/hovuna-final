@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>hovuna — Post better, grow faster</title>
+  <link rel="canonical" href="https://hovuna.com/" />
+  <script>
+    // Hovuna now lives at the root URL. Preserve query (?ref=...) and hash.
+    (function () {
+      var base = "/";
+      if (/\.github\.io$/i.test(location.hostname)) {
+        // Keep the project path when served from GitHub Pages directly.
+        base = location.pathname.replace(/[^/]*$/, "");
+      }
+      location.replace(base + location.search + location.hash);
+    })();
+  </script>
+</head>
+<body>
+  <p>Opening <a href="/">hovuna.com</a>…</p>
+  <noscript><p><a href="/">Continue to Hovuna</a></p></noscript>
+</body>
+</html>
