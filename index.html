@@ -1136,6 +1136,14 @@
         <button id="forgotPassword" class="forgot-link" type="button">Forgot password?</button>
       </form>
       </div>
+      <form class="manual-form hidden" id="resetForm" novalidate>
+        <label for="resetPassword">New password</label>
+        <input id="resetPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+        <label for="resetPasswordConfirm">Confirm new password</label>
+        <input id="resetPasswordConfirm" type="password" autocomplete="new-password" placeholder="Repeat new password" />
+        <button id="resetSubmit" class="manual-submit" type="submit">Set new password</button>
+        <button id="resetBack" class="forgot-link" type="button">Back to sign in</button>
+      </form>
       <button id="authSignOut" class="social-btn google hidden" type="button">Sign out</button>
       <p id="authStatus" class="auth-status" role="status"></p>
       <p class="auth-note">Google verifies you, or sign up with email and password. Your password is sent securely to Hovuna to verify your account — it is never stored in this browser.</p>
@@ -1590,6 +1598,8 @@
     // Expected endpoints: POST /auth/google { idToken }
     //                     POST /auth/manual/signup { name, email, password, ref }
     //                     POST /auth/manual/login { email, password }
+    //                     POST /auth/manual/forgot { email }
+    //                     POST /auth/manual/reset { token, password }
     // The returned token is then sent as Bearer on every API call (see api()).
     let authUser = null;
     try { authUser = JSON.parse(store.get("hovuna_user") || "null"); } catch {}
@@ -1599,6 +1609,7 @@
       return String(name).slice(0, 18);
     }
     let authMode = "signin";
+    let resetToken = ""; // from ?reset= email link; reset form mode
     function setAuthMode(mode) {
       authMode = mode === "signup" ? "signup" : "signin";
       const signup = authMode === "signup";
@@ -1619,11 +1630,13 @@
       $("authBtn").textContent = authLabel();
       $("signupBtn").classList.toggle("hidden", !!authToken);
       $("heroCta").classList.toggle("hidden", !!authToken);
-      $("authOptions").classList.toggle("hidden", !!authToken);
-      if (authToken) { $("authTitle").textContent = "Your account"; $("authSub").textContent = "You are signed in to hovuna."; }
+      $("authOptions").classList.toggle("hidden", !!authToken || !!resetToken);
+      $("resetForm").classList.toggle("hidden", !resetToken);
+      if (resetToken) { $("authTitle").textContent = "Set a new password"; $("authSub").textContent = "Choose a new password for your Hovuna account. This link expires in 1 hour and works once."; }
+      else if (authToken) { $("authTitle").textContent = "Your account"; $("authSub").textContent = "You are signed in to hovuna."; }
       else setAuthMode(authMode);
       const acct = $("authAccount"), out = $("authSignOut");
-      if (authToken) {
+      if (authToken && !resetToken) {
         acct.textContent = "Signed in" + (authUser && authUser.provider ? " with " + authUser.provider : "") +
           ((authUser && (authUser.name || authUser.email)) ? " as " + (authUser.name || authUser.email) : "") + ".";
         acct.classList.remove("hidden"); out.classList.remove("hidden");
@@ -1638,7 +1651,7 @@
       n.textContent = msg || "";
       n.classList.toggle("err", !!isErr);
     }
-    function openAuth(mode) { authStatus(""); setAuthMode(mode || "signin"); renderAuth(); if (!authToken) setAuthMode(authMode); $("authBackdrop").classList.remove("hidden"); }
+    function openAuth(mode) { resetToken = ""; authStatus(""); setAuthMode(mode || "signin"); renderAuth(); if (!authToken) setAuthMode(authMode); $("authBackdrop").classList.remove("hidden"); }
     function closeAuth() { $("authBackdrop").classList.add("hidden"); }
     function setSession(token, user) {
       authToken = token || "";
@@ -1769,14 +1782,80 @@
     $("manualTabSignup").onclick = () => { authStatus(""); setAuthMode("signup"); };
     $("manualTabLogin").onclick = () => { authStatus(""); setAuthMode("signin"); };
     $("manualForm").addEventListener("submit", manualAuth);
-    $("forgotPassword").onclick = () =>
-      authStatus("Password reset is coming soon. Please sign in with Google, or contact support if you cannot access your account.", true);
+    async function forgotPassword() {
+      const email = $("manualEmail").value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        authStatus("Enter your email above first, then tap Forgot password.", true);
+        $("manualEmail").focus(); return;
+      }
+      const btn = $("forgotPassword"); btn.disabled = true;
+      authStatus("Sending reset link…");
+      try {
+        const data = await api("/auth/manual/forgot",
+          { method: "POST", body: JSON.stringify({ email }) });
+        authStatus((data && data.message) ||
+          "If an account with that email exists, a password reset link is on its way. It expires in 1 hour.");
+      } catch (err) {
+        authStatus(err.status === 501
+          ? "Password reset by email is not available yet. Sign in with Google if you used it before, or contact support@hovuna.com."
+          : err.status === 429
+            ? "Too many reset requests. Wait a few minutes and try again."
+            : "Could not send the reset link: " + err.message, true);
+      } finally { btn.disabled = false; }
+    }
+    async function resetPassword(e) {
+      e.preventDefault();
+      const password = $("resetPassword").value;
+      if (password.length < 8) { authStatus("Password must be at least 8 characters.", true); return; }
+      if (password !== $("resetPasswordConfirm").value) {
+        authStatus("Passwords do not match. Try again.", true); return;
+      }
+      const btn = $("resetSubmit"); btn.disabled = true;
+      authStatus("Updating your password…");
+      try {
+        const saved = authToken; authToken = "";
+        let data;
+        try {
+          data = await api("/auth/manual/reset",
+            { method: "POST", body: JSON.stringify({ token: resetToken, password }) });
+        } catch (err) { authToken = saved; throw err; }
+        $("resetPassword").value = ""; $("resetPasswordConfirm").value = "";
+        resetToken = "";
+        setSession("", null); // reset signed out old sessions server-side
+        setAuthMode("signin"); renderAuth();
+        authStatus((data && data.message) ||
+          "Password updated. Sign in with your new password.");
+      } catch (err) {
+        authStatus(err.status === 400
+          ? "This reset link is invalid or has expired. Tap Forgot password to request a new one."
+          : "Could not reset your password: " + err.message, true);
+        if (err.status === 400) { resetToken = ""; setAuthMode("signin"); renderAuth(); }
+      } finally { btn.disabled = false; }
+    }
+    $("forgotPassword").onclick = forgotPassword;
+    $("resetForm").addEventListener("submit", resetPassword);
+    $("resetBack").onclick = () => openAuth("signin");
     $("authClose").onclick = closeAuth;
     $("authBackdrop").addEventListener("click", e => { if (e.target === $("authBackdrop")) closeAuth(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeAuth(); });
     $("googleBtn").onclick = googleSignIn;
     $("authSignOut").onclick = () => { setSession("", null); authStatus("Signed out."); };
     renderAuth();
+    // Password-reset email link: hovuna.com/?reset=TOKEN opens the
+    // new-password form; token is stripped from the URL immediately.
+    try {
+      const params = new URLSearchParams(location.search);
+      const incomingReset = params.get("reset");
+      if (incomingReset) {
+        resetToken = incomingReset.slice(0, 200);
+        params.delete("reset");
+        const qs = params.toString();
+        history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+        authStatus(""); renderAuth();
+        $("authBackdrop").classList.remove("hidden");
+        $("resetPassword").focus();
+      }
+    } catch {}
 
     // --- Share report + referral (free reviews) ---
     function referralCode() { return state.referralCode || null; }
