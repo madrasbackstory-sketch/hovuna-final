@@ -2381,7 +2381,7 @@
 <div id="hovChat" style="position:fixed;right:16px;bottom:76px;z-index:9999;font-family:Inter,system-ui">
 <button id="hovChatBtn" style="background:#6d28d9;color:#fff;border:0;border-radius:999px;padding:0;width:60px;height:60px;border-radius:50%;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.2)" aria-label="Chat"><img src="/chat-avatar.webp" alt="Chat" style="width:56px;height:56px;border-radius:50%;object-fit:cover;display:block"></button>
 <div id="hovChatBox" style="display:none;width:min(340px,90vw);height:420px;background:#fff;border:1px solid #ddd;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.2);overflow:hidden;flex-direction:column">
-<div style="background:#6d28d9;color:#fff;padding:12px;font-weight:700">Hovuna Assistant</div>
+<div style="background:#6d28d9;color:#fff;padding:12px;font-weight:700">Hovuna Assistant <button onclick="hovChatBox.style.display='none'" style="float:right;background:none;border:0;color:#fff;font-size:18px">×</button></div>
 <div id="hovChatMsgs" style="flex:1;overflow:auto;padding:12px;font-size:14px">Hi! Ask about Hovuna, pricing or reviews.</div>
 <div style="display:flex;border-top:1px solid #eee"><input id="hovChatIn" placeholder="Type message" style="flex:1;border:0;padding:12px;outline:none"><button id="hovChatSend" style="border:0;background:#6d28d9;color:#fff;padding:0 16px">Send</button></div></div></div>
 <script>
