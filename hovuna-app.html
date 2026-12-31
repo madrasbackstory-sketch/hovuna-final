@@ -700,8 +700,6 @@
         Continue with Facebook
       </button>
       <button id="authSignOut" class="social-btn google hidden" type="button">Sign out</button>
-      <div class="auth-or">CLOSED TEST</div>
-      <button id="devAuthBtn" class="auth-dev" type="button">Dev sign-in (test ID / email)</button>
       <p id="authStatus" class="auth-status" role="status"></p>
       <p class="auth-note">No password is stored by hovuna. Google/Facebook verify you, then the hovuna backend issues your session.</p>
     </div>
@@ -900,19 +898,14 @@
   <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <footer>
     hovuna — Post better, grow faster. · AI keys live server-side only. No virality guarantee.
-    <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center;">
-      <input id="apiBaseInput" type="url" placeholder="Backend API URL (default: /api/v1)" style="max-width:280px;padding:6px 10px;font-size:12px;" />
-      <button id="saveApiBaseBtn" class="ghost" type="button" style="padding:6px 10px;font-size:12px;">Save API URL</button>
-      <button id="selfTestBtn" class="ghost" type="button" style="padding:6px 10px;font-size:12px;">Test all tabs</button>
-    </div>
-    <p id="testOut" class="note" style="margin-top:6px;"></p>
   </footer>
 
   <script>
     "use strict";
     // --- Config ---
     // Point API_BASE to your deployed backend/server.example.js (e.g. "https://api.hovuna.com/api/v1")
-    let API_BASE = window.HOVUNA_API_BASE || (function(){ try { return localStorage.getItem("hovuna_api_base"); } catch(e){ return null; } })() || "https://hovuna-production.up.railway.app/api/v1";
+    let API_BASE = window.HOVUNA_API_BASE || "https://hovuna-production.up.railway.app/api/v1";
+    try { localStorage.removeItem("hovuna_api_base"); } catch(e) {}
     // --- Social sign-in config (public IDs only — never put secrets here) ---
     // googleClientId is the PUBLIC OAuth Web Client ID from Google Cloud
     // Console (same value as backend GOOGLE_CLIENT_ID; it is not a secret).
@@ -957,6 +950,22 @@
       remove(k){ try { localStorage.removeItem(k); } catch {} }
     };
     let authToken = store.get("hovuna_token") || "";
+    // Dev/guest subject tokens are not Hovuna session JWTs; clear them so
+    // the user signs in with Google. Real Google sessions (3-part JWT) stay.
+    function isSessionJwt(t) {
+      if (!t || typeof t !== "string") return false;
+      const parts = t.split(".");
+      if (parts.length !== 3 || parts.some(x => !/^[A-Za-z0-9_-]+$/.test(x))) return false;
+      try {
+        const head = JSON.parse(atob(parts[0].replace(/-/g, "+").replace(/_/g, "/")));
+        return !!(head && head.alg);
+      } catch { return false; }
+    }
+    if (authToken && !isSessionJwt(authToken)) {
+      authToken = "";
+      store.remove("hovuna_token");
+      store.remove("hovuna_user");
+    }
     let state = { reviews: [], usageThisMonth: 0, plan: "free" };
     let rec = null;
 
@@ -1044,7 +1053,7 @@
       }
     }
 
-    // --- Auth: Google / Facebook (backend-ready) + dev fallback ---
+    // --- Auth: Google / Facebook ---
     // Flow: provider verifies the user in the browser -> frontend sends the
     // provider credential to the backend -> backend verifies it server-side,
     // creates/finds the user, and returns { token, user:{name,email,provider} }.
@@ -1063,7 +1072,7 @@
       const acct = $("authAccount"), out = $("authSignOut");
       if (authToken) {
         acct.textContent = "Signed in" + (authUser && authUser.provider ? " with " + authUser.provider : "") +
-          ((authUser && (authUser.name || authUser.email)) ? " as " + (authUser.name || authUser.email) : " (dev test ID)") + ".";
+          ((authUser && (authUser.name || authUser.email)) ? " as " + (authUser.name || authUser.email) : "") + ".";
         acct.classList.remove("hidden"); out.classList.remove("hidden");
       } else {
         acct.classList.add("hidden"); out.classList.add("hidden");
@@ -1086,9 +1095,8 @@
       loadState();
     }
     async function exchangeWithBackend(path, body, provider) {
-      // Send the current session (e.g. dev sign-in) with a Google exchange
-      // so the backend links that account — plan and reviews preserved —
-      // to the verified Google identity instead of creating a new user.
+      // Send the current session with a Google exchange so the backend
+      // can link that account to the verified Google identity.
       const saved = authToken;
       if (provider !== "Google") authToken = "";
       try {
@@ -1100,7 +1108,7 @@
       } catch (e) {
         authToken = saved;
         const hint = (e.status === 404 || e.status === 501)
-          ? provider + " sign-in is not configured yet. Use dev sign-in for this closed test."
+          ? provider + " sign-in is not configured yet. Please try Google sign-in."
           : provider + " sign-in failed: " + e.message;
         authStatus(hint, true);
       }
@@ -1116,7 +1124,7 @@
     }
     async function googleSignIn() {
       if (!AUTH_CONFIG.googleClientId) {
-        authStatus("Google sign-in needs setup first (Google Client ID not configured). Use dev sign-in for this closed test.", true);
+        authStatus("Google sign-in is not available right now. Please try again later.", true);
         return;
       }
       const btn = $("googleBtn"); btn.disabled = true; authStatus("Opening Google…");
@@ -1147,7 +1155,7 @@
     }
     async function facebookSignIn() {
       if (!AUTH_CONFIG.facebookAppId) {
-        authStatus("Facebook sign-in needs setup first (Facebook App ID not configured). Use dev sign-in for this closed test.", true);
+        authStatus("Facebook sign-in is not available yet. Please continue with Google.", true);
         return;
       }
       const btn = $("facebookBtn"); btn.disabled = true; authStatus("Opening Facebook…");
@@ -1162,22 +1170,12 @@
         }, { scope: "public_profile,email" });
       } catch (e) { btn.disabled = false; authStatus(e.message, true); }
     }
-    function devSignIn() {
-      const id = prompt("Sign in (dev mode) — enter your user ID or email:", "");
-      if (id === null) return;
-      const v = id.trim();
-      if (!v) { authStatus("Enter a test ID or email.", true); return; }
-      setSession(v, { provider: "dev", email: v.includes("@") ? v : "", name: v });
-      authStatus("Signed in (dev test ID).");
-      setTimeout(closeAuth, 600);
-    }
     $("authBtn").onclick = openAuth;
     $("authClose").onclick = closeAuth;
     $("authBackdrop").addEventListener("click", e => { if (e.target === $("authBackdrop")) closeAuth(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeAuth(); });
     $("googleBtn").onclick = googleSignIn;
     $("facebookBtn").onclick = facebookSignIn;
-    $("devAuthBtn").onclick = devSignIn;
     $("authSignOut").onclick = () => { setSession("", null); authStatus("Signed out."); };
     renderAuth();
 
@@ -1212,7 +1210,7 @@
       input.value = authToken ? referralLink() : "";
       $("refStatus").textContent = authToken
         ? "Your code: " + referralCode() + " · +2 free reviews for you and your friend after their first review."
-        : "Sign in (Google, Facebook, or dev) to activate your referral link.";
+        : "Sign in with Google to activate your referral link.";
     }
     $("refCopyBtn").onclick = async () => {
       if (!authToken) { $("refStatus").textContent = "Sign in first to get your referral link."; return; }
@@ -1671,34 +1669,6 @@
         $("pricingNote").textContent = "Waitlist submit failed: " + e.message;
       }
     };
-
-    // --- Backend API URL & Tab Self-Test ---
-    if ($("apiBaseInput")) $("apiBaseInput").value = API_BASE;
-    if ($("saveApiBaseBtn")) {
-      $("saveApiBaseBtn").onclick = () => {
-        const val = ($("apiBaseInput").value || "").trim().replace(/\/+$/, "") || "https://hovuna-production.up.railway.app/api/v1";
-        API_BASE = val;
-        store.set("hovuna_api_base", val);
-        showError("");
-        $("testOut").textContent = "Backend URL saved: " + API_BASE;
-        loadState();
-      };
-    }
-    if ($("selfTestBtn")) {
-      $("selfTestBtn").onclick = () => {
-        const tabs = ["automatic", "manual", "trends", "history", "pricing", "payments"];
-        const missing = tabs.filter(t => !document.getElementById(t));
-        const navCount = document.querySelectorAll(".tab").length;
-        const langCount = $("mlang") ? $("mlang").options.length : 0;
-        const checks = [
-          missing.length === 0 ? "All 6 tabs present" : "Missing tabs: " + missing.join(","),
-          navCount >= 4 ? navCount + " nav buttons wired" : "Nav issue",
-          langCount >= 17 ? langCount + " languages loaded" : "Lang count: " + langCount,
-          "API_BASE=" + API_BASE
-        ];
-        $("testOut").textContent = "Self-test OK · " + checks.join(" · ");
-      };
-    }
 
     // Init
     populateLanguages();
