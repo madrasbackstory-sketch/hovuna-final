@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#f4f1ff" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="description" content="Hovuna scores your hook, retention, caption and thumbnail before you post. Post better, grow faster." />
   <meta name="color-scheme" content="light" />
   <title>hovuna — Post better, grow faster</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; }
     :root {
@@ -683,6 +684,274 @@
       .hero-cta span{width:100%;text-align:center}
     }
 
+
+    /* ===== Hovuna Professional SaaS redesign (visual layer; logic unchanged) ===== */
+    :root{
+      --bg:#faf9fc !important; --surface:#ffffff !important; --surface-soft:#f5f2ff !important;
+      --text:#16121f !important; --muted:#5f5a73 !important; --border:#e6e2f2 !important;
+      --primary:#6d28d9 !important; --primary-dark:#4c1d95 !important; --teal:#6d28d9 !important;
+      --ink:#16121f !important; --grad:linear-gradient(92deg,#6d28d9,#7c3aed) !important;
+      --shadow:0 1px 2px rgba(22,18,31,.05),0 12px 32px -16px rgba(76,29,149,.16) !important;
+      --radius:16px;
+    }
+    html{background:#faf9fc !important;scroll-padding-top:84px}
+    body{
+      font-family:"Inter","Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif !important;
+      max-width:1120px !important;margin:0 auto !important;
+      padding:0 24px 128px !important;color:var(--text) !important;
+      background:linear-gradient(180deg,#ffffff 0,#faf9fc 420px) !important;
+      font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+    }
+    ::selection{background:#ddd6fe !important;color:#2e1065 !important}
+
+    /* Sticky header */
+    header{
+      position:sticky;top:0;z-index:900;
+      display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:nowrap;
+      margin:0 -24px;padding:14px 24px;
+      background:rgba(255,255,255,.88);backdrop-filter:blur(14px) saturate(1.3);
+      border-bottom:1px solid var(--border);
+    }
+    .brand-pill{background:transparent !important;border:0 !important;box-shadow:none !important;
+      padding:4px 2px !important;border-radius:10px !important}
+    .brand-pill img{height:30px !important}
+    .brand-pill:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+    .header-meta{display:flex;align-items:center;gap:18px;flex-wrap:nowrap}
+    .tagline{color:var(--muted) !important;font-size:14px !important;font-weight:500 !important;letter-spacing:0}
+    .header-actions{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+    #authBtn{background:#fff !important;color:var(--text) !important;border:1px solid var(--border) !important;
+      padding:9px 16px !important;font-size:14px !important;font-weight:600;border-radius:10px !important;box-shadow:none}
+    #authBtn:hover{border-color:#c9bdf5 !important;background:#fbfaff !important}
+    #signupBtn{background:var(--primary) !important;color:#fff !important;border:1px solid var(--primary) !important;
+      padding:9px 16px !important;font-size:14px !important;font-weight:600;border-radius:10px !important;
+      box-shadow:0 8px 20px -10px rgba(109,40,217,.65) !important}
+    #signupBtn:hover{background:#5b21b6 !important}
+
+    /* Hero */
+    .hero{
+      display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:44px;align-items:center;
+      margin:0 !important;padding:64px 8px 52px !important;
+      background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;
+      overflow:visible !important;
+    }
+    .hero:before,.hero:after{display:none !important;content:none !important}
+    .hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:#f1ebff !important;
+      border:1px solid #e2d8ff !important;color:var(--primary-dark) !important;
+      padding:6px 12px !important;border-radius:999px;font-size:12px;font-weight:600;
+      letter-spacing:.04em;text-transform:uppercase}
+    .hero h1{margin:20px 0 16px !important;font-size:clamp(36px,5vw,54px) !important;line-height:1.08 !important;
+      letter-spacing:-.035em !important;font-weight:800;color:var(--text) !important;max-width:560px}
+    .hero p{font-size:18px !important;line-height:1.6 !important;color:var(--muted) !important;max-width:520px}
+    .hero-cta-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px}
+    .hero-cta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:0 !important}
+    .hero-cta.hidden{display:none !important}
+    #heroTryBtn{padding:13px 24px !important;border-radius:12px !important;font-size:15px !important;font-weight:600 !important}
+    .hero-cta button{padding:13px 24px !important;border-radius:12px !important;font-size:15px !important;font-weight:600 !important}
+    #heroSignupBtn{background:var(--primary) !important;color:#fff;border:1px solid var(--primary);
+      box-shadow:0 12px 26px -12px rgba(109,40,217,.7) !important}
+    #heroSignupBtn:hover{background:#5b21b6 !important}
+    #heroTryBtn{background:#fff !important;color:var(--text) !important;border:1px solid var(--border) !important;box-shadow:none !important}
+    #heroTryBtn:hover{border-color:#c9bdf5 !important;background:#fbfaff !important}
+    .hero-trust{display:flex;align-items:center;gap:8px;margin-top:18px;color:var(--muted);
+      font-size:13.5px;font-weight:500}
+    .hero-trust svg{color:#059669;flex:0 0 auto}
+    .hero-chips{display:none !important}
+
+    /* CSS product preview */
+    .hero-preview{background:#fff;border:1px solid var(--border);border-radius:20px;
+      box-shadow:0 24px 60px -28px rgba(76,29,149,.35),0 2px 8px rgba(22,18,31,.05);
+      padding:24px;max-width:440px;justify-self:end;width:100%}
+    .preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding-bottom:16px;border-bottom:1px solid #efecf8}
+    .preview-head strong{font-size:14px;letter-spacing:-.01em}
+    .preview-badge{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:999px;
+      padding:4px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+    .preview-score{display:flex;align-items:baseline;gap:10px;margin:18px 0 4px}
+    .preview-score b{font-size:56px;line-height:1;letter-spacing:-.045em;font-weight:800;color:var(--text)}
+    .preview-score span{color:var(--muted);font-size:14px;font-weight:500}
+    .preview-verdict{color:var(--muted);font-size:14px;margin:0 0 18px}
+    .score-row{display:grid;grid-template-columns:86px 1fr 32px;align-items:center;gap:12px;
+      padding:9px 0;font-size:13.5px}
+    .score-row span:first-child{color:#3d3757;font-weight:500}
+    .score-row b{text-align:right;font-weight:700}
+    .score-bar{height:7px;border-radius:999px;background:#efecf8;overflow:hidden}
+    .score-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6d28d9,#8b5cf6)}
+    .preview-fix{margin-top:16px;background:#f7f4ff;border:1px solid #e7defe;border-radius:12px;
+      padding:13px 15px;font-size:13.5px;line-height:1.55;color:#3d3757}
+    .preview-fix strong{color:var(--primary-dark)}
+
+    /* Marketing sections */
+    .marketing{padding:8px 8px 36px}
+    .section-eyebrow{color:var(--primary);font-size:12px;font-weight:700;letter-spacing:.1em;
+      text-transform:uppercase;margin:0 0 10px}
+    .marketing h2{font-size:clamp(26px,3.4vw,34px);letter-spacing:-.03em;line-height:1.15;margin:0 0 12px !important}
+    .marketing .section-sub{color:var(--muted);font-size:16px;max-width:620px;margin:0 0 28px}
+    .feature-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:52px}
+    .feature-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:22px;
+      box-shadow:0 1px 2px rgba(22,18,31,.04)}
+    .feature-icon{width:40px;height:40px;border-radius:11px;background:#f1ebff;color:var(--primary);
+      display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+    .feature-card h3{margin:0 0 7px !important;font-size:16px !important;letter-spacing:-.015em}
+    .feature-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:52px}
+    .step{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+    .step-num{width:30px;height:30px;border-radius:50%;background:var(--primary);color:#fff;
+      display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;margin-bottom:14px}
+    .step h3{margin:0 0 7px !important;font-size:16px !important}
+    .step p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+    .who-band{background:linear-gradient(135deg,#2e1065,#4c1d95);border-radius:20px;
+      padding:34px;color:#fff;display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+    .who-band h2{color:#fff;margin:0 0 10px !important}
+    .who-band p{color:#ddd6fe;margin:0;font-size:15.5px;line-height:1.65}
+    .who-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:15px;font-weight:500}
+    .who-list li{display:flex;gap:10px;align-items:flex-start}
+    .who-list svg{flex:0 0 auto;margin-top:2px;color:#c4b5fd}
+
+    /* App panels */
+    .page{margin-top:8px !important}
+    .card{background:#fff !important;color:var(--text) !important;border:1px solid var(--border) !important;
+      border-radius:20px !important;padding:28px !important;box-shadow:var(--shadow) !important}
+    .card h2{font-size:21px !important;font-weight:700 !important;letter-spacing:-.025em !important;
+      color:var(--text) !important;margin:0 0 8px !important}
+    .card h3{font-size:16px !important;font-weight:700 !important;letter-spacing:-.015em;color:var(--text) !important}
+    .note{color:var(--muted) !important;font-size:14px !important;line-height:1.6 !important}
+    label{font-size:13px !important;font-weight:600 !important;letter-spacing:0 !important;
+      text-transform:none !important;color:#3d3757 !important;margin:18px 0 7px !important}
+    input,select,textarea{background:#fff !important;color:var(--text) !important;
+      border:1px solid #d9d3ec !important;border-radius:12px !important;
+      padding:12px 14px !important;font-size:15px !important;font-family:inherit}
+    input::placeholder,textarea::placeholder{color:#9a94b5 !important}
+    input:focus,select:focus,textarea:focus{outline:0;border-color:var(--primary) !important;
+      box-shadow:0 0 0 4px rgba(109,40,217,.13) !important;background:#fff !important}
+    textarea{line-height:1.6}
+    button{font-family:inherit;border-radius:12px !important;padding:12px 20px !important;
+      font-size:14.5px !important;font-weight:600 !important;transition:background .15s,border-color .15s,transform .15s}
+    button:hover{transform:none !important;filter:none !important}
+    button:active{transform:scale(.99)}
+    button.primary,button.teal{background:var(--primary) !important;color:#fff !important;
+      border:1px solid var(--primary);box-shadow:0 10px 24px -12px rgba(109,40,217,.7) !important}
+    button.primary:hover,button.teal:hover{background:#5b21b6 !important}
+    button.ghost{background:#fff !important;color:var(--text) !important;
+      border:1px solid var(--border) !important;box-shadow:none}
+    button.ghost:hover{border-color:#c9bdf5 !important;background:#fbfaff !important}
+    .upload{display:flex !important;flex-direction:column;align-items:center;gap:6px;
+      background:#f7f4ff !important;color:var(--primary-dark) !important;
+      border:1.5px dashed #c4b5fd !important;border-radius:16px !important;
+      padding:34px 20px !important;font-size:16px !important;font-weight:600 !important;
+      letter-spacing:-.01em;box-shadow:none !important;text-align:center}
+    .upload:hover{background:#f1ebff !important;transform:none !important;filter:none !important}
+    .upload small{color:var(--muted);font-size:13px;font-weight:500}
+    .upload svg{color:var(--primary);margin-bottom:4px}
+    .or{color:#9a94b5 !important;font-size:12px;letter-spacing:.1em;margin:22px 0 14px !important}
+    .item-row{background:#fbfaff !important;border:1px solid var(--border) !important;
+      border-radius:14px !important;padding:16px !important;color:var(--text) !important}
+    .fix-box{background:#f7f4ff !important;border:1px solid #e7defe !important;
+      border-radius:14px !important;padding:16px 18px !important;color:var(--text) !important;line-height:1.65}
+    .pill{background:#f1ebff !important;color:var(--primary-dark) !important;font-weight:600}
+    .pill.teal{background:#ecfdf5 !important;color:#047857 !important}
+    .pill.warn{background:#fffbeb !important;color:#92400e !important}
+    .score-big{font-size:60px !important;letter-spacing:-.045em;color:var(--text) !important;
+      background:none !important;-webkit-text-fill-color:var(--text)}
+    .usageText{color:var(--muted) !important;font-size:13.5px;padding:12px 4px 0}
+    .err{border-radius:12px !important;padding:13px 16px !important;font-size:14px}
+    #frames img{border:1px solid var(--border) !important;border-radius:10px !important}
+
+    /* Pricing */
+    #pricing .grid-3{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:stretch}
+    #pricing .card{display:flex;flex-direction:column;position:relative;padding:26px 24px !important}
+    #pricing .card h2{font-size:17px !important;margin:0 0 4px !important}
+    .price{font-size:32px !important;font-weight:800 !important;letter-spacing:-.04em;margin:8px 0 10px !important;color:var(--text)}
+    #pricing .card .note{flex:1}
+    #pricing .card button{width:100%;margin-top:20px !important}
+    .plan-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+      background:var(--primary);color:#fff;border-radius:999px;padding:5px 14px;
+      font-size:12px;font-weight:700;letter-spacing:.02em;white-space:nowrap;
+      box-shadow:0 10px 22px -10px rgba(109,40,217,.8)}
+    .hot-card{border:2px solid var(--primary) !important;background:#fff !important;
+      transform:none !important;box-shadow:0 20px 44px -22px rgba(109,40,217,.45) !important}
+    .referral-card{margin-top:20px !important;background:linear-gradient(135deg,#f7f4ff,#fff) !important}
+
+    /* Auth modal */
+    .auth-backdrop{background:rgba(22,18,31,.52) !important}
+    .auth-modal{border-radius:20px !important;padding:30px 28px 26px !important;
+      box-shadow:0 32px 80px -24px rgba(22,18,31,.45) !important;font-family:inherit}
+    .auth-modal h2{font-size:23px !important;letter-spacing:-.025em}
+    .auth-close{background:#f5f2ff !important;color:var(--primary-dark) !important;border-radius:50% !important;padding:0 !important}
+    .social-btn{border-radius:12px !important;font-family:inherit !important;font-weight:600 !important}
+    .manual-toggle{background:#f5f2ff !important;border-color:var(--border) !important;border-radius:12px !important}
+    .manual-toggle button{border-radius:9px !important;font-family:inherit !important}
+    .manual-form input{background:#fff !important;border-color:#d9d3ec !important;border-radius:12px !important}
+    .manual-submit{background:var(--primary) !important;border-radius:12px !important;font-family:inherit !important}
+    .manual-submit:hover{background:#5b21b6 !important}
+    .forgot-link{font-family:inherit !important;color:var(--primary) !important}
+
+    /* Bottom navigation */
+    nav{
+      position:fixed !important;left:50% !important;transform:translateX(-50%);
+      bottom:calc(14px + env(safe-area-inset-bottom)) !important;top:auto !important;
+      width:min(760px,calc(100% - 32px)) !important;z-index:950 !important;
+      display:flex !important;flex-wrap:nowrap !important;gap:2px !important;padding:6px !important;
+      background:rgba(255,255,255,.94) !important;border:1px solid var(--border) !important;
+      border-radius:18px !important;backdrop-filter:blur(18px) saturate(1.3) !important;
+      box-shadow:0 18px 44px -18px rgba(22,18,31,.28) !important;
+    }
+    nav button{flex:1 1 0 !important;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;
+      padding:9px 2px 8px !important;border-radius:13px !important;font-size:11.5px !important;
+      font-weight:600 !important;color:#6f6a88 !important;background:transparent !important;box-shadow:none !important}
+    nav button:hover{background:#f5f2ff !important;color:var(--primary-dark) !important}
+    nav button.on{background:#f1ebff !important;color:var(--primary-dark) !important;box-shadow:none !important}
+    .nav-ico{display:inline-flex;line-height:0;filter:none !important}
+    .nav-ico svg{width:20px;height:20px}
+
+    /* Footer */
+    footer{margin:56px 0 8px !important;padding:28px 8px 0;border-top:1px solid var(--border);
+      color:var(--muted) !important;font-size:13.5px !important;text-align:left !important;line-height:1.6}
+    .footer-inner{display:flex;align-items:flex-start;justify-content:space-between;gap:28px;flex-wrap:wrap}
+    .footer-brand strong{color:var(--text);font-size:16px;letter-spacing:-.02em}
+    .footer-brand p{margin:5px 0 0;color:var(--muted)}
+    .footer-links{display:flex;gap:22px;flex-wrap:wrap;padding-top:3px}
+    .footer-links a{color:var(--muted);text-decoration:none;font-weight:500}
+    .footer-links a:hover{color:var(--primary-dark)}
+    .footer-copy{margin:22px 0 0;color:#9a94b5;font-size:12.5px}
+
+    @media (max-width:1020px){
+      .feature-grid{grid-template-columns:repeat(2,1fr)}
+      #pricing .grid-3{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:860px){
+      .hero{grid-template-columns:1fr;gap:36px;padding:44px 4px 40px !important}
+      .hero-preview{justify-self:start;max-width:520px}
+      .steps{grid-template-columns:1fr}
+      .who-band{grid-template-columns:1fr;padding:28px 24px}
+    }
+    @media (max-width:640px){
+      body{padding:0 16px 118px !important}
+      header{margin:0 -16px;padding:12px 16px}
+      .tagline{display:none !important}
+      .brand-pill img{height:27px !important}
+      #authBtn,#signupBtn{padding:8px 13px !important;font-size:13.5px !important}
+      .hero h1{font-size:36px !important}
+      .hero p{font-size:16.5px !important}
+      .hero-cta button{width:auto !important;flex:1 1 auto}
+      .hero-trust{justify-content:flex-start}
+      .feature-grid{grid-template-columns:1fr}
+      #pricing .grid-3{grid-template-columns:1fr}
+      .card{padding:22px 20px !important;border-radius:18px !important}
+      .grid,.grid-3{grid-template-columns:1fr !important}
+      .row{flex-direction:column}
+      .row>button{width:100%}
+      nav{width:calc(100% - 20px) !important;border-radius:16px !important}
+      nav button{font-size:10px !important;padding:8px 1px 7px !important}
+      .nav-ico svg{width:19px;height:19px}
+      .marketing{padding:4px 4px 28px}
+      .feature-grid,.steps{margin-bottom:40px}
+    }
+    @media (prefers-color-scheme:dark){
+      html,body{background-color:#faf9fc !important;color:var(--text) !important}
+      .card{background:#fff !important;color:var(--text) !important}
+      input,select,textarea{background:#fff !important;color:var(--text) !important}
+      button.ghost{background:#fff !important;color:var(--text) !important}
+    }
   </style>
 </head>
 <body>
@@ -702,21 +971,84 @@
     <div class="header-meta">
       <p class="tagline">Post better, grow faster.</p>
       <div class="header-actions">
-        <button id="authBtn" class="ghost" type="button" style="padding:7px 12px;font-size:12px;">Sign in</button>
+        <button id="authBtn" class="ghost" type="button">Sign in</button>
         <button id="signupBtn" type="button">Sign up free</button>
       </div>
     </div>
   </header>
 
   <section class="hero" aria-label="Hovuna introduction">
-    <span class="hero-eyebrow">✦ AI Creator Coach</span>
-    <h1>Know your score before you post.</h1>
-    <p>Upload a video, paste a link, or check your script before shooting — in Tamil and 16 more languages.</p>
-    <div class="hero-cta" id="heroCta">
-      <button id="heroSignupBtn" type="button">Sign up free</button>
-      <span>3 free reviews · No card needed</span>
+    <div class="hero-copy">
+      <span class="hero-eyebrow">AI Creator Coach</span>
+      <h1>Know your score before you post.</h1>
+      <p>Upload a video, paste a link, or check your script before shooting. Hovuna reviews your hook, retention, caption and thumbnail — in Tamil and 16 more languages.</p>
+      <div class="hero-cta-row">
+        <div class="hero-cta" id="heroCta">
+          <button id="heroSignupBtn" type="button">Sign up free</button>
+        </div>
+        <button id="heroTryBtn" type="button" onclick="switchTab('automatic')">Try a review</button>
+      </div>
+      <p class="hero-trust"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>3 free reviews · No card needed</p>
     </div>
-    <div class="hero-chips"><span>⚡ First-3-seconds hook</span><span>🎬 Before-shoot score</span><span>🖼️ Cover A/B test</span><span>🏆 Competitor compare</span></div>
+    <div class="hero-preview" aria-label="Example Hovuna review score">
+      <div class="preview-head"><strong>Review report</strong><span class="preview-badge">Ready to post</span></div>
+      <div class="preview-score"><b>82</b><span>/ 100 overall score</span></div>
+      <p class="preview-verdict">Strong opening. One fix can lift retention further.</p>
+      <div class="score-row"><span>Hook</span><span class="score-bar"><i style="width:88%"></i></span><b>88</b></div>
+      <div class="score-row"><span>Retention</span><span class="score-bar"><i style="width:76%"></i></span><b>76</b></div>
+      <div class="score-row"><span>Caption</span><span class="score-bar"><i style="width:81%"></i></span><b>81</b></div>
+      <div class="score-row"><span>Thumbnail</span><span class="score-bar"><i style="width:79%"></i></span><b>79</b></div>
+      <p class="preview-fix"><strong>Top fix:</strong> Move the result into the first 3 seconds, then explain how you got there.</p>
+    </div>
+  </section>
+
+  <section class="marketing" aria-label="What Hovuna checks">
+    <p class="section-eyebrow">What Hovuna checks</p>
+    <h2>Every part that decides whether viewers stay</h2>
+    <p class="section-sub">One clear score, broken down into the four things you can actually fix before publishing.</p>
+    <div class="feature-grid">
+      <article class="feature-card">
+        <div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 12.5H11L9.5 22 19 10.5h-6.5L13 2z"/></svg></div>
+        <h3>Hook score</h3>
+        <p>Your first 3 seconds, scored — with a rewritten opening when it is too slow to stop the scroll.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 3 6-8"/><path d="M14 6h4v4"/></svg></div>
+        <h3>Retention</h3>
+        <p>Where viewers are likely to drop off, and what to tighten, move or cut to hold attention.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg></div>
+        <h3>Caption</h3>
+        <p>Title and caption clarity, checked for the words your audience actually searches and taps.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg></div>
+        <h3>Thumbnail</h3>
+        <p>Cover strength at a glance, with A/B direction so the right frame earns the click.</p>
+      </article>
+    </div>
+
+    <p class="section-eyebrow">How it works</p>
+    <h2>From draft to decision in three steps</h2>
+    <p class="section-sub">No editing timeline, no guesswork — a review you can act on in minutes.</p>
+    <div class="steps">
+      <article class="step"><div class="step-num">1</div><h3>Add your video or script</h3><p>Upload a file, paste a YouTube, Instagram or Facebook link, or paste your script before you shoot.</p></article>
+      <article class="step"><div class="step-num">2</div><h3>Get your score and fixes</h3><p>Hovuna scores hook, retention, caption and thumbnail, then lists the highest-impact fixes first.</p></article>
+      <article class="step"><div class="step-num">3</div><h3>Fix, post, compare</h3><p>Apply the fixes, publish with confidence, and track predicted score against actual views in History.</p></article>
+    </div>
+
+    <div class="who-band">
+      <div>
+        <h2>Built for creators who post consistently</h2>
+        <p>Whether you publish daily Shorts or one careful video a week, Hovuna gives you a second opinion before your audience gives you theirs.</p>
+      </div>
+      <ul class="who-list">
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Short-form creators on YouTube, Instagram and Facebook</li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Tamil and Indian-language creators, in 17 languages</li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Faceless channels that live or die by the hook</li>
+      </ul>
+    </div>
   </section>
 
 
@@ -753,18 +1085,18 @@
       </div>
       <button id="authSignOut" class="social-btn google hidden" type="button">Sign out</button>
       <p id="authStatus" class="auth-status" role="status"></p>
-      <p class="auth-note">Google verifies you, or sign up with email and password. Your password is sent only to the hovuna backend to verify your account — it is never stored in this browser.</p>
+      <p class="auth-note">Google verifies you, or sign up with email and password. Your password is sent securely to Hovuna to verify your account — it is never stored in this browser.</p>
     </div>
   </div>
 
   <!-- Page bar: Automatic first, pricing/payments last -->
   <nav>
-    <button type="button" class="tab on" data-t="automatic"><span class="nav-ico">⚡</span><span>Automatic</span></button>
-    <button type="button" class="tab" data-t="manual"><span class="nav-ico">✍️</span><span>Manual</span></button>
-    <button type="button" class="tab" data-t="trends"><span class="nav-ico">🔥</span><span>Trends</span></button>
-    <button type="button" class="tab" data-t="history"><span class="nav-ico">📊</span><span>History (<span id="hcount">0</span>)</span></button>
-    <button type="button" class="tab" data-t="pricing"><span class="nav-ico">💎</span><span>Pricing</span></button>
-    <button type="button" class="tab" data-t="payments"><span class="nav-ico">💳</span><span>Payments</span></button>
+    <button type="button" class="tab on" data-t="automatic"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 12.5H11L9.5 22 19 10.5h-6.5L13 2z"/></svg></span><span>Automatic</span></button>
+    <button type="button" class="tab" data-t="manual"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span><span>Manual</span></button>
+    <button type="button" class="tab" data-t="trends"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 3 6-8"/><path d="M14 6h4v4"/></svg></span><span>Trends</span></button>
+    <button type="button" class="tab" data-t="history"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span>History (<span id="hcount">0</span>)</span></button>
+    <button type="button" class="tab" data-t="pricing"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9l4-6z"/><path d="M2 9h20M12 21 8 9l2.5-6M12 21l4-12-2.5-6"/></svg></span><span>Pricing</span></button>
+    <button type="button" class="tab" data-t="payments"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><span>Payments</span></button>
   </nav>
   <div id="errBox" class="err hidden"></div>
   <script>
@@ -787,11 +1119,13 @@
         <label for="alang">Language</label>
         <select id="alang"></select>
         <label class="upload" style="margin-top:12px;">
-          Upload video — review starts automatically
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          Upload your video
+          <small>Review starts automatically · MP4, MOV or WebM up to 15 MB</small>
           <input type="file" id="vfile" accept="video/mp4,video/quicktime,video/webm,audio/mpeg,audio/wav,audio/x-wav,audio/mp4" hidden />
         </label>
         <div id="frames"></div>
-        <p class="note" id="astatus">MP4/MOV/WebM or MP3/WAV up to 15 MB (≤10 min). Audio transcription runs on the backend ASR. Link mode reviews metadata only — upload the file for a full review.</p>
+        <p class="note" id="astatus">MP4/MOV/WebM or MP3/WAV up to 15 MB (up to 10 minutes). Link reviews use the title, caption and channel details — upload the file for a full review.</p>
         <div class="or">OR PASTE LINK</div>
         <div class="row">
           <input id="link" type="url" placeholder="YouTube / Instagram / Facebook link" />
@@ -855,7 +1189,7 @@
       </div>
       <button id="trendBtn" class="primary" type="button">Get ideas</button>
       <div id="trendOut" style="margin-top:10px;">
-        <p class="note">Backend returns source-backed ideas with date, saturation warning, and evidence note. No invented trends.</p>
+        <p class="note">Source-backed ideas with date, saturation warning and evidence note. No invented trends.</p>
       </div>
     </section>
   </main>
@@ -885,6 +1219,7 @@
         <button data-plan="trial" class="primary" style="width:100%;margin-top:12px;">Start 7-day Trial</button>
       </section>
       <section class="card hot-card">
+        <span class="plan-badge">Most popular</span>
         <h2>Creator</h2>
         <p class="price">₹399/month</p>
         <p class="note">30 reviews/month, full report, trends, history, all 17 languages.</p>
@@ -898,8 +1233,8 @@
       </section>
     </div>
     <p class="note">Choose a plan to continue on the Payments page. Plain units, never opaque credits.</p>
-    <section class="card" style="margin-top:14px;">
-      <h2>🎁 Invite a creator — earn free reviews</h2>
+    <section class="card referral-card">
+      <h2>Invite a creator — earn free reviews</h2>
       <p class="note">Share your referral link. You get +2 free reviews after your friend signs up with Google and completes their first review — and +5 in total if they buy a plan. Bonus reviews are used only after your monthly plan limit.</p>
       <div class="row" style="margin-top:10px;">
         <input id="refLink" type="text" readonly placeholder="Sign in to get your referral link" style="flex:1;" />
@@ -949,7 +1284,18 @@
 
   <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <footer>
-    hovuna — Post better, grow faster. · AI keys live server-side only. No virality guarantee.
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>hovuna</strong>
+        <p>Post better, grow faster.</p>
+      </div>
+      <div class="footer-links" role="navigation" aria-label="Footer">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="mailto:kutraleeswarangopi@gmail.com">kutraleeswarangopi@gmail.com</a>
+      </div>
+    </div>
+    <p class="footer-copy">© 2026 hovuna. Honest scores and fixes — no virality guarantee.</p>
   </footer>
 
   <script>
@@ -1109,7 +1455,7 @@
         renderHistory();
         if (typeof renderReferral === "function") renderReferral();
       } catch (e) {
-        showError("Backend not connected yet (" + e.message + "). Run backend/server.example.js to enable live reviews.");
+        showError("We could not reach Hovuna just now. Please check your connection and try again.");
         renderUsage();
         renderHistory();
       }
@@ -1186,7 +1532,7 @@
       if (provider !== "Google") authToken = "";
       try {
         const data = await api(path, { method: "POST", body: JSON.stringify(body) });
-        if (!data || !data.token) throw new Error("Backend did not return a session token.");
+        if (!data || !data.token) throw new Error("Sign-in could not be completed. Please try again.");
         if (provider === "Google") store.remove("hovuna_incoming_ref");
         setSession(data.token, Object.assign({ provider }, data.user || {}));
         authStatus("Signed in with " + provider + ".");
@@ -1258,7 +1604,7 @@
           : { email, password };
         const data = await api(signup ? "/auth/manual/signup" : "/auth/manual/login",
           { method: "POST", body: JSON.stringify(body) });
-        if (!data || !data.token) throw new Error("Backend did not return a session token.");
+        if (!data || !data.token) throw new Error("Sign-in could not be completed. Please try again.");
         if (signup) store.remove("hovuna_incoming_ref");
         $("manualPassword").value = "";
         setSession(data.token, Object.assign({ provider: "Email" }, data.user || {}));
@@ -1411,24 +1757,24 @@
       box.append(el("p", `${r.thumbnailText || ""} — ${r.thumbnailAdvice || ""}`));
 
       // --- Hovuna differentiators (derived from report, no backend change needed) ---
-      box.append(el("h3", "🎬 Before-shoot script score"));
+      box.append(el("h3", "Before-shoot script score"));
       box.append(el("p", `Score ${r.score ?? "--"}/100 before posting. ${r.score >= 70 ? "Ready to shoot/post after the fix-first item." : r.score >= 50 ? "Shoot only after fixing the opening and fix-first item." : "Do not shoot yet — rewrite the hook and script first, then re-check."}`));
-      box.append(el("h3", "⚡ First 3 seconds — hook rewrite"));
+      box.append(el("h3", "First 3 seconds — hook rewrite"));
       box.append(el("p", r.strongerOpening || (r.hooks && r.hooks[0]) || "Open with the strongest claim/question in the first 3 seconds — no intro, no channel name first."));
       if (Array.isArray(r.hooks) && r.hooks[1]) box.append(el("p", "Backup hook: " + r.hooks[1], "note"));
-      box.append(el("h3", "🎙️ Voice script + subtitle check"));
+      box.append(el("h3", "Voice script + subtitle check"));
       box.append(el("p", "Read the stronger opening aloud in your language (Tamil/Tanglish or chosen language): one short sentence, clear words, no long breath. Subtitles: big bold text, max 5-6 words per line, highlight the key word, keep faces/text inside safe area, English subtitle under Tamil voice if targeting wider reach."));
       if (r.caption) box.append(el("p", "Subtitle/caption starter: " + r.caption, "note"));
-      box.append(el("h3", "🖼️ Thumbnail / cover A/B test"));
+      box.append(el("h3", "Thumbnail / cover A/B test"));
       const thumbA = r.thumbnailText || (r.titles && r.titles[0]) || r.title || "Option A";
       const thumbB = (r.titles && r.titles[1]) || (r.hooks && r.hooks[0]) || "Option B";
       box.append(el("p", "Cover A: " + thumbA));
       box.append(el("p", "Cover B: " + thumbB));
       box.append(el("p", `Use Cover A first${r.thumbnailAdvice ? " — " + r.thumbnailAdvice : ""}. If click/views are weak in first hours, switch to Cover B (different face/colour + fewer words) and compare.`, "note"));
-      box.append(el("h3", "📊 Predicted vs actual proof"));
+      box.append(el("h3", "Predicted vs actual proof"));
       box.append(el("p", `Predicted score: ${r.score ?? "--"}/100. After posting, open History → Log post results with actual views/likes/shares to compare predicted vs actual.`));
       const comp = (document.getElementById("mcompetitor")||{}).value || (document.getElementById("acompetitor")||{}).value || r.competitor || "";
-      box.append(el("h3", "🏆 Competitor compare"));
+      box.append(el("h3", "Competitor compare"));
       box.append(el("p", comp ? ("Compared against: " + comp + " — check their first 3 seconds, title words and cover text; yours must be clearer/faster, not a copy.") : "Add a competitor link/title in Manual or Automatic before review to compare hook, title and cover against a rival video."));
 
       box.append(el("h3", "Share trigger"), el("p", r.shareTrigger || ""));
@@ -1545,9 +1891,9 @@
           URL.revokeObjectURL(url);
         } catch {}
       }
-      if (!authToken) { $("astatus").textContent = "Frames ready. Sign in (top-right) to run server-side ASR + review."; return; }
+      if (!authToken) { $("astatus").textContent = "Frames ready. Sign in (top-right) to run your review."; return; }
       try {
-        $("astatus").textContent = "Uploading metadata & sending to backend ASR + LLM…";
+        $("astatus").textContent = "Uploading and reviewing your video…";
         const report = await api("/reviews/auto", {
           method: "POST",
           body: JSON.stringify({
@@ -1719,7 +2065,7 @@
                   razorpay_signature: resp.razorpay_signature
                 })
               });
-              paymentStatus("✅ " + (v.plan === "pro" ? "Pro" : "Creator") +
+              paymentStatus("" + (v.plan === "pro" ? "Pro" : "Creator") +
                 " active for 30 days" + (v.planRenewsAt ? " (until " +
                 new Date(v.planRenewsAt).toLocaleDateString("en-IN") + ")" : "") +
                 ". No auto-renewal.");
