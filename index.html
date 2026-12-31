@@ -1267,7 +1267,8 @@
         <h2>7-day Trial</h2>
         <p class="price">₹0 for 7 days</p>
         <p class="note">10 reviews in 7 days, full report. No card, no auto-charge.</p>
-        <button data-plan="trial" class="primary" style="width:100%;margin-top:12px;">Start 7-day Trial</button>
+        <button data-plan="trial" id="trialBtn" class="primary" style="width:100%;margin-top:12px;">Start 7-day Trial</button>
+        <p class="note" id="trialStatus" role="status" style="margin-top:8px;"></p>
       </section>
       <section class="card hot-card">
         <span class="plan-badge">Most popular</span>
@@ -1400,7 +1401,9 @@
     }
     let state = { reviews: [], usageThisMonth: 0, plan: "free",
                   bonusReviews: 0, referralCode: null, referralLink: null,
-                  referralsCount: 0, referralBonusEarned: 0 };
+                  referralsCount: 0, referralBonusEarned: 0,
+                  trialUsed: false, trialEndsAt: null, trialDaysLeft: 0 };
+    let pendingTrial = false; // start trial right after sign-in
     let rec = null;
 
     // --- Safe DOM helpers (XSS-safe by construction: textContent only) ---
@@ -1516,13 +1519,41 @@
     $("brandHome").onclick = goHome;
 
     // --- Usage & state ---
+    function trialDaysLeft() {
+      if (state.plan !== "trial") return 0;
+      if (state.trialEndsAt) {
+        const ms = new Date(state.trialEndsAt).getTime() - Date.now();
+        if (ms > 0) return Math.ceil(ms / 86400000);
+      }
+      return Math.max(0, Number(state.trialDaysLeft) || 0);
+    }
     function renderUsage() {
       const p = PLANS[state.plan] || PLANS.free;
       const bonus = Math.max(0, Number(state.bonusReviews) || 0);
       const rem = Math.max(0, p.reviewsPerMonth - (state.usageThisMonth || 0));
       const bonusText = bonus > 0 ? ` + ${bonus} bonus review${bonus === 1 ? "" : "s"} left` : "";
-      document.querySelectorAll(".usageText").forEach(n => n.textContent = `${p.label}: ${state.usageThisMonth || 0}/${p.reviewsPerMonth} reviews used this month (${rem} left${bonusText}). Failed reviews never count.`);
+      const days = trialDaysLeft();
+      const usageLine = state.plan === "trial"
+        ? `${p.label}: ${state.usageThisMonth || 0}/${p.reviewsPerMonth} trial reviews used (${rem} left${bonusText}) · ${days} day${days === 1 ? "" : "s"} left. No card, no auto-charge. Failed reviews never count.`
+        : `${p.label}: ${state.usageThisMonth || 0}/${p.reviewsPerMonth} reviews used this month (${rem} left${bonusText}). Failed reviews never count.`;
+      document.querySelectorAll(".usageText").forEach(n => n.textContent = usageLine);
       $("hcount").textContent = String(state.reviews.length);
+      const trialBtn = $("trialBtn");
+      if (trialBtn) {
+        if (state.plan === "trial") {
+          trialBtn.disabled = true;
+          trialBtn.textContent = `Trial active — ${days} day${days === 1 ? "" : "s"} left`;
+        } else if (state.trialUsed) {
+          trialBtn.disabled = true;
+          trialBtn.textContent = "Trial already used";
+        } else if (state.plan === "creator" || state.plan === "pro") {
+          trialBtn.disabled = true;
+          trialBtn.textContent = "Paid plan active";
+        } else {
+          trialBtn.disabled = false;
+          trialBtn.textContent = "Start 7-day Trial";
+        }
+      }
     }
 
     async function loadState() {
@@ -1537,7 +1568,10 @@
           referralCode: data.referralCode || null,
           referralLink: data.referralLink || null,
           referralsCount: Number(data.referralsCount ?? data.referrals?.count) || 0,
-          referralBonusEarned: Number(data.referralBonusEarned ?? data.referrals?.earned) || 0
+          referralBonusEarned: Number(data.referralBonusEarned ?? data.referrals?.earned) || 0,
+          trialUsed: Boolean(data.trialUsed),
+          trialEndsAt: data.trialEndsAt || null,
+          trialDaysLeft: Number(data.trialDaysLeft) || 0
         };
         renderUsage();
         renderHistory();
@@ -1614,6 +1648,7 @@
       if (authToken) {
         appOpen = true;
         renderAuth();
+        if (pendingTrial) { pendingTrial = false; startTrial(); }
         const nextTab = pendingTab;
         pendingTab = null;
         if (nextTab) switchTab(nextTab);
@@ -1622,6 +1657,7 @@
       } else {
         appOpen = false;
         pendingTab = null;
+        pendingTrial = false;
         document.querySelectorAll(".tab,.page").forEach(e => e.classList.remove("on"));
         renderAuth();
       }
@@ -2211,18 +2247,40 @@
     $("payProBtn").onclick = () => startRazorpayCheckout("pro");
 
     // --- Plan choice ---
+    function trialStatus(msg) {
+      const n = $("trialStatus");
+      if (n) n.textContent = msg || "";
+      paymentStatus(msg || "");
+    }
+    async function startTrial() {
+      $("paymentSummary").textContent = "7-day Trial — ₹0 for 7 days · 10 reviews · No card, no auto-charge.";
+      if (!authToken) {
+        pendingTrial = true;
+        promptSignIn("pricing", "Sign up free to start your 7-day Trial. No card, no auto-charge.");
+        return;
+      }
+      const btn = $("trialBtn");
+      if (btn) btn.disabled = true;
+      trialStatus("Starting your 7-day Trial…");
+      try {
+        const data = await api("/trial/start", { method: "POST", body: "{}" });
+        const days = Number(data.trialDaysLeft) || 7;
+        trialStatus(data.alreadyActive
+          ? `Your 7-day Trial is already active — ${days} day${days === 1 ? "" : "s"} left, 10 reviews. No card, no auto-charge.`
+          : `7-day Trial started — 10 reviews in ${days} days. No card, no auto-charge.`);
+        await loadState();
+        openReview("upload");
+      } catch (e) {
+        trialStatus(e.message || "Could not start the trial. Please try again.");
+        await loadState(); // refresh button (used / paid plan) from server truth
+      }
+    }
     document.querySelectorAll("[data-plan]").forEach(btn => {
       btn.onclick = () => {
         const p = btn.dataset.plan;
         if (p === "free") { openReview("upload"); return; }
         if (p === "creator" || p === "pro") { startRazorpayCheckout(p); return; }
-        $("paymentSummary").textContent = "7-day Trial — ₹0 for 7 days · 10 reviews · No card, no auto-charge.";
-        if (!authToken) {
-          promptSignIn("payments", "Sign up free to start your 7-day Trial. No card, no auto-charge.");
-          return;
-        }
-        switchTab("payments");
-        paymentStatus("7-day Trial selected: 10 reviews in 7 days. No card, no auto-charge.");
+        if (p === "trial") { startTrial(); return; }
       };
     });
 
