@@ -650,7 +650,7 @@
     .social-ico{flex:0 0 auto;display:inline-flex}
     .auth-or{display:flex;align-items:center;gap:12px;color:#8b84ad;font-size:12px;font-weight:700;letter-spacing:.08em;margin:16px 0 12px}
     .auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:#e3dcff}
-    .auth-dev{width:100%;padding:12px 16px;border-radius:15px;border:1.5px dashed #c4b5fd;background:#f7f4ff;color:#6d28d9;font:700 14px "Public Sans",system-ui,sans-serif;cursor:pointer}
+    .auth-dev{width:100%;padding:0;width:60px;height:60px;border-radius:50%;border-radius:15px;border:1.5px dashed #c4b5fd;background:#f7f4ff;color:#6d28d9;font:700 14px "Public Sans",system-ui,sans-serif;cursor:pointer}
     .auth-note{margin:14px 0 0;color:#8b84ad;font-size:12px;line-height:1.5;text-align:center}
     .auth-status{margin:12px 0 0;font-size:13px;line-height:1.45;color:#5b21b6;text-align:center}
     .auth-status.err{color:#991b1b}
@@ -930,7 +930,7 @@
     }
     @media (max-width:640px){
       body{padding:0 16px 118px !important}
-      header{margin:0 -16px;padding:12px 16px}
+      header{margin:0 -16px;padding:0;width:60px;height:60px;border-radius:50%}
       .tagline{display:none !important}
       .brand-pill img{height:27px !important}
       #authBtn,#signupBtn{padding:8px 13px !important;font-size:13.5px !important}
@@ -2379,7 +2379,7 @@
   </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');</script>
 <div id="hovChat" style="position:fixed;right:16px;bottom:76px;z-index:9999;font-family:Inter,system-ui">
-<button id="hovChatBtn" style="background:#6d28d9;color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.2)">Chat</button>
+<button id="hovChatBtn" style="background:#6d28d9;color:#fff;border:0;border-radius:999px;padding:0;width:60px;height:60px;border-radius:50%;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.2)" aria-label="Chat"><img src="/chat-avatar.webp" alt="Chat" style="width:56px;height:56px;border-radius:50%;object-fit:cover;display:block"></button>
 <div id="hovChatBox" style="display:none;width:min(340px,90vw);height:420px;background:#fff;border:1px solid #ddd;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.2);overflow:hidden;flex-direction:column">
 <div style="background:#6d28d9;color:#fff;padding:12px;font-weight:700">Hovuna Assistant</div>
 <div id="hovChatMsgs" style="flex:1;overflow:auto;padding:12px;font-size:14px">Hi! Ask about Hovuna, pricing or reviews.</div>
