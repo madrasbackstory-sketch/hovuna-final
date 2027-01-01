@@ -1207,8 +1207,8 @@ body:not(.app-open) #hovChat{bottom:20px!important}
       <div class="pricing-preview-grid">
         <article class="pricing-preview-card"><h3>Free</h3><p class="amount">₹0</p><p>3 reviews/month. No card needed.</p></article>
         <article class="pricing-preview-card"><h3>7-day Trial</h3><p class="amount">₹0</p><p>10 reviews in 7 days. No card, no auto-charge.</p></article>
-        <article class="pricing-preview-card hot"><h3>Creator</h3><p class="amount">₹399</p><p>30 reviews/month. Pay once for 30 days.</p></article>
-        <article class="pricing-preview-card"><h3>Pro</h3><p class="amount">₹749</p><p>100 reviews/month. Pay once for 30 days.</p></article>
+        <article class="pricing-preview-card hot"><h3>Creator</h3><p class="amount">₹399</p><p>30 reviews · 30 days · No auto-renewal. Pay once for 30 days.</p></article>
+        <article class="pricing-preview-card"><h3>Pro</h3><p class="amount">₹749</p><p>100 reviews · 30 days · No auto-renewal. Pay once for 30 days.</p></article>
       </div>
       <div class="pricing-preview-actions">
         <button id="landingSignupBtn" class="primary" type="button">Sign up free</button>
@@ -1395,13 +1395,13 @@ body:not(.app-open) #hovChat{bottom:20px!important}
         <span class="plan-badge">Most popular</span>
         <h2>Creator</h2>
         <p class="price">₹399</p>
-        <p class="note">30 reviews/month, full report, trends, history, all 17 languages. No auto-charge. Pay once for 30 days.</p>
+        <p class="note">30 reviews · 30 days · No auto-renewal, full report, trends, history, all 17 languages. No auto-charge. Pay once for 30 days.</p>
         <button data-plan="creator" class="primary" style="width:100%;margin-top:12px;">Choose Creator</button>
       </section>
       <section class="card">
         <h2>Pro</h2>
         <p class="price">₹749</p>
-        <p class="note">100 reviews/month, priority, competitor check. No auto-charge. Pay once for 30 days.</p>
+        <p class="note">100 reviews · 30 days · No auto-renewal, priority, competitor check. No auto-charge. Pay once for 30 days.</p>
         <button data-plan="pro" class="teal" style="width:100%;margin-top:12px;">Choose Pro</button>
       </section>
     </div>
@@ -1427,7 +1427,7 @@ body:not(.app-open) #hovChat{bottom:20px!important}
       <h2>Account &amp; payments</h2>
       <p class="note" id="accountStatus">Sign in to see your account and plan.</p>
       <div class="row" style="margin-top:10px;"><button id="accountAuthBtn" class="ghost" type="button">Sign in / Sign up free</button></div>
-      <p class="note" id="paymentSummary">Creator — ₹399 · 30 reviews/month · 30 days access.</p>
+      <p class="note" id="paymentSummary">Creator — ₹399 · 30 reviews · 30 days · No auto-renewal.</p>
       <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:10px;">
         <button id="payCreatorBtn" class="primary" type="button">Pay Creator ₹399</button>
         <button id="payProBtn" class="teal" type="button">Pay Pro ₹749</button>
@@ -1472,8 +1472,8 @@ body:not(.app-open) #hovChat{bottom:20px!important}
     const PLANS = {
       free: { label: "Free", reviewsPerMonth: 3 },
       trial: { label: "7-day Trial", reviewsPerMonth: 10 },
-      creator: { label: "Creator ₹399/mo", reviewsPerMonth: 30 },
-      pro: { label: "Pro ₹749/mo", reviewsPerMonth: 100 }
+      creator: { label: "Creator ₹399 · 30 reviews · 30 days · No auto-renewal", reviewsPerMonth: 30 },
+      pro: { label: "Pro ₹749 · 100 reviews · 30 days · No auto-renewal", reviewsPerMonth: 100 }
     };
     const LANGUAGES = [
       ["auto", "Auto-detect"],
@@ -2363,8 +2363,8 @@ body:not(.app-open) #hovChat{bottom:20px!important}
     async function startRazorpayCheckout(plan) {
       if (authToken) switchTab("payments");
       $("paymentSummary").textContent = plan === "pro"
-        ? "Pro — ₹749 · 100 reviews/month · No auto-charge. Pay once for 30 days."
-        : "Creator — ₹399 · 30 reviews/month · No auto-charge. Pay once for 30 days.";
+        ? "Pro — ₹749 · 100 reviews · 30 days · No auto-renewal · No auto-charge. Pay once for 30 days."
+        : "Creator — ₹399 · 30 reviews · 30 days · No auto-renewal · No auto-charge. Pay once for 30 days.";
       if (!authToken) {
         paymentStatus("Sign in first, then tap Pay — your plan is linked to your account.");
         promptSignIn("payments", "Sign up free or sign in first — your plan is linked to your account.");
