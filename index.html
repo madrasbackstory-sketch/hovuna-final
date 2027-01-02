@@ -1158,8 +1158,8 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
       <p class="hero-trust"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>3 free reviews/month · One-time 7-day trial with 10 reviews · No card needed</p>
     </div>
     <div class="hero-preview" aria-label="Example Hovuna review score">
-      <div class="preview-head sample-head"><strong class="nowrap shrink-0">Sample upload report</strong><span class="preview-badge nowrap shrink-0">Ready to post</span></div>
-      <div class="sample-file-row"><span class="sample-file nowrap">petrol_budget_short.mp4</span><span class="sample-pill nowrap shrink-0">English · YT Short</span></div>
+      <div class="preview-head sample-head"><strong class="nowrap shrink-0" id="sampleTitle">Sample upload report</strong><span class="preview-badge nowrap shrink-0">Ready to post</span></div>
+      <div class="sample-file-row"><span class="sample-file nowrap" id="sampleFile">petrol_budget_short.mp4</span><span class="sample-pill nowrap shrink-0">English · YT Short</span></div>
       <div class="sample-switch" role="tablist" aria-label="Sample report mode">
         <button type="button" class="sample-mode on" data-sample-mode="upload" role="tab" aria-selected="true">Upload video</button>
         <button type="button" class="sample-mode" data-sample-mode="link" role="tab" aria-selected="false">Paste link</button>
@@ -2646,14 +2646,16 @@ html.hov-dark .auth-modal h2{color:#fff!important}
 <script>
 (function(){
   var modes={
-    upload:{score:82,verdict:"Strong opening. One fix can lift retention further.",rows:{hook:1,retention:1,caption:1,thumbnail:1},fix:"<strong>Top fix:</strong> Move the result into the first 3 seconds, then explain how you got there."},
-    link:{score:74,verdict:"Title and caption check only — retention and thumbnail are not scored from a link.",rows:{hook:1,retention:0,caption:1,thumbnail:0},fix:"<strong>Top fix:</strong> Put the monthly-budget result in the title. Upload the file for retention and thumbnail scores."},
-    script:{score:78,verdict:"Hook and script scored before shooting — no thumbnail score in script mode.",rows:{hook:1,retention:1,caption:1,thumbnail:0},fix:"<strong>Top fix:</strong> Open with the budget question, then show the price change in the first 3 seconds."}
+    upload:{title:"Sample upload report",file:"petrol_budget_short.mp4",score:82,verdict:"Strong opening. One fix can lift retention further.",rows:{hook:1,retention:1,caption:1,thumbnail:1},fix:"<strong>Top fix:</strong> Move the result into the first 3 seconds, then explain how you got there."},
+    link:{title:"Sample link report",file:"youtube.com/shorts/petrol-budget",score:74,verdict:"Title and caption check only — retention and thumbnail are not scored from a link.",rows:{hook:1,retention:0,caption:1,thumbnail:0},fix:"<strong>Top fix:</strong> Put the monthly-budget result in the title. Upload the file for retention and thumbnail scores."},
+    script:{title:"Sample script report",file:"petrol_budget_script.txt",score:78,verdict:"Hook and script scored before shooting — no thumbnail score in script mode.",rows:{hook:1,retention:1,caption:1,thumbnail:0},fix:"<strong>Top fix:</strong> Open with the budget question, then show the price change in the first 3 seconds."}
   };
   document.querySelectorAll(".sample-mode").forEach(function(btn){
     btn.addEventListener("click",function(){
       var m=modes[btn.dataset.sampleMode]; if(!m) return;
       document.querySelectorAll(".sample-mode").forEach(function(b){var on=b===btn;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false");});
+      var st=document.getElementById("sampleTitle"); if(st) st.textContent=m.title;
+      var sf=document.getElementById("sampleFile"); if(sf) sf.textContent=m.file;
       var sc=document.getElementById("sampleScore"); if(sc) sc.textContent=m.score;
       var v=document.getElementById("sampleVerdict"); if(v) v.textContent=m.verdict;
       var f=document.getElementById("sampleFix"); if(f) f.innerHTML=m.fix;
@@ -2693,6 +2695,26 @@ html,body{overflow-x:clip}
 .who-band .section-eyebrow{color:#FACC15!important}
 .who-band p strong{color:#FACC15}
 html.hov-dark .who-band .note{color:#ede9fe!important}
+</style>
+<style id="hovuna-v47-fixes">
+/* v47 defect fixes */
+/* 1. Dark pricing figures: yellow on deep purple, never dark/muted text */
+html.hov-dark #pricing .price,html.hov-dark .pricing-preview-card .amount{color:#FACC15!important;-webkit-text-fill-color:#FACC15!important}
+html.hov-dark .pricing-preview-card p,html.hov-dark #pricing .card .note{color:#e9e4ff!important}
+html.hov-dark .pricing-preview-card p strong,html.hov-dark #pricing .card .note strong{color:#FACC15!important}
+html.hov-dark .hot-card{background:#1e0f45!important}
+/* 2. Dark sub-score labels/values in sample + live reports */
+html.hov-dark .score-row span:first-child{color:#e9e4ff!important}
+html.hov-dark .score-row b{color:#FACC15!important}
+html.hov-dark .score-bar{background:#3b1d7a!important}
+html.hov-dark .preview-score span,html.hov-dark .preview-verdict{color:#e9e4ff!important}
+html.hov-dark .sample-pill{background:#FACC15!important;color:#2E1065!important}
+/* 3. WhatsApp button contrast in light mode, including hover/focus/active
+      (earlier button.teal:hover turned the background purple under dark text) */
+#refWhatsBtn,button.teal{background:#FACC15!important;color:#2E1065!important;border:1px solid #a16207!important;font-weight:800!important}
+#refWhatsBtn:hover,#refWhatsBtn:focus-visible,#refWhatsBtn:active,button.teal:hover,button.teal:focus-visible,button.teal:active{background:#eab308!important;color:#2E1065!important;border-color:#854d0e!important}
+html.hov-dark #refWhatsBtn,html.hov-dark button.teal{background:#FACC15!important;color:#2E1065!important}
+html.hov-dark #refWhatsBtn:hover,html.hov-dark button.teal:hover{background:#eab308!important;color:#2E1065!important}
 </style>
 </body>
 </html>
