@@ -1322,8 +1322,9 @@ body:not(.app-open) #hovChat{bottom:20px!important}
       </div>
 
       <div id="manual" class="review-panel" hidden>
-        <p class="note"><strong>Check before you shoot:</strong> paste your script and get a score, first-3-seconds hook rewrite and voice + subtitle check — before recording. No thumbnail score in script mode.</p>
+        <p class="note"><strong>Check before you shoot:</strong> paste your script and get a score, first-3-seconds hook rewrite and voice + subtitle check — before recording. No thumbnail score in script mode. <strong>Try 1 free script check per day without signing up</strong> — not saved to History.</p>
         <label for="mscript">Script / transcript</label>
+        <input id="mwebsite" type="text" autocomplete="off" tabindex="-1" aria-hidden="true" style="display:none" />
         <textarea id="mscript" rows="6" placeholder="Paste your script in Tamil, Hindi, Telugu, English, Tanglish, Hinglish…"></textarea>
         <div class="review-actions">
           <button id="reviewBtn" class="primary" type="button">Get my score</button>
@@ -2192,9 +2193,16 @@ body:not(.app-open) #hovChat{bottom:20px!important}
         script: $("mscript").value.trim() + (($("mcompetitor") && $("mcompetitor").value.trim()) ? "\n\nCompetitor to compare against (hook/title/cover, do not copy): " + $("mcompetitor").value.trim() : "")
       };
       if (!body.script) { showError("Paste your script first."); return; }
-      if (!authToken) { promptSignIn("automatic", "Sign up free to run your review and save it to History. 3 free reviews, no card needed."); return; }
       $("reviewBtn").disabled = true;
       try {
+        if (!authToken) {
+          let deviceId = store.get("hovuna_guest_device");
+          if (!deviceId) { deviceId = (crypto.randomUUID ? crypto.randomUUID() : "guest-" + Date.now() + "-" + Math.random().toString(36).slice(2)); store.set("hovuna_guest_device", deviceId); }
+          const report = await api("/reviews/guest-script", { method: "POST", body: JSON.stringify({ language: body.language, title: body.title, script: $("mscript").value.trim(), deviceId, website: $("mwebsite") ? $("mwebsite").value : "" }) });
+          renderReport(report, "script");
+          showError("Guest check done — not saved. Sign up free to save reviews and get 3/month plus a 7-day trial.");
+          return;
+        }
         const report = await api("/reviews/manual", { method: "POST", body: JSON.stringify(body) });
         renderReport(report, "script");
         await loadState();
