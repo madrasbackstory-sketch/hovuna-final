@@ -2897,6 +2897,23 @@ html.hov-dark .theme-segmented button.on{background:#6D28D9;color:#fff}
   .brand-pill img{height:23px!important}
 }
 </style>
+<style id="hovuna-v53-mobile-header-spacing">
+/* Mobile header row 2: nav (How it works / Pricing) + theme pill must share
+   one row without Pricing sliding under the pill or clipping at <=390px.
+   Narrow the segmented control and tighten nav spacing. */
+@media(max-width:899px){
+  header{column-gap:8px!important;padding-left:12px!important;padding-right:12px!important}
+  .site-nav{gap:14px!important;min-width:0!important}
+  .site-nav a{font-size:13px!important}
+  .theme-segmented{gap:1px!important;padding:2px!important;box-sizing:border-box!important}
+  .theme-segmented button{font-size:11.5px!important;padding:6px 8px!important}
+}
+@media(max-width:360px){
+  .site-nav{gap:10px!important}
+  .site-nav a{font-size:12.5px!important}
+  .theme-segmented button{font-size:11px!important;padding:6px 6px!important}
+}
+</style>
 <script>
 (function(){
   var btns=document.querySelectorAll("[data-theme-choice]");
