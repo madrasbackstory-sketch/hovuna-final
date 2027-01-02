@@ -2667,5 +2667,32 @@ html.hov-dark .auth-modal h2{color:#fff!important}
   });
 })();
 </script>
+<style id="hovuna-v46-fixes">
+/* v46 visual defect fixes */
+/* 1. Sample/live score digits: solid colour, never gradient-clipped text */
+.preview-score b,.score-big{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:#2E1065!important;-webkit-text-fill-color:#2E1065!important}
+html.hov-dark .preview-score b,html.hov-dark .score-big{color:#FACC15!important;-webkit-text-fill-color:#FACC15!important}
+/* 2. Dark logo: logo3.png has an opaque white background, so invert+hue-rotate
+      turns it black while preserving purple/yellow, and screen blend drops the
+      black box into the dark header. Wordmark becomes light lavender. */
+html.hov-dark .brand-pill{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html.hov-dark .brand-pill img{filter:invert(1) hue-rotate(180deg) brightness(1.12) saturate(1.05)!important;mix-blend-mode:screen}
+/* Top fix contrast, both themes */
+.preview-fix{background:#ede9fe!important;border:1px solid #c4b5fd!important;color:#2E1065!important}
+.preview-fix strong{color:#6D28D9!important}
+html.hov-dark .preview-fix{background:#2E1065!important;border-color:#6D28D9!important;color:#fff!important}
+html.hov-dark .preview-fix strong{color:#FACC15!important}
+/* 3. Referral row: input must shrink, row wraps, no horizontal scroll */
+html,body{overflow-x:clip}
+.referral-card{max-width:100%;overflow:hidden}
+.referral-card .row{flex-wrap:wrap!important;max-width:100%}
+.referral-card .row input{min-width:0!important;flex:1 1 200px!important;width:auto!important}
+.referral-card .row button{flex:1 1 auto;white-space:nowrap}
+/* 4. Disclaimer / note text on the purple who-band */
+.who-band .note{color:#ede9fe!important}
+.who-band .section-eyebrow{color:#FACC15!important}
+.who-band p strong{color:#FACC15}
+html.hov-dark .who-band .note{color:#ede9fe!important}
+</style>
 </body>
 </html>
