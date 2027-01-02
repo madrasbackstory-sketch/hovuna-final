@@ -1158,14 +1158,20 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
       <p class="hero-trust"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>3 free reviews/month · One-time 7-day trial with 10 reviews · No card needed</p>
     </div>
     <div class="hero-preview" aria-label="Example Hovuna review score">
-      <div class="preview-head"><strong>Sample upload report</strong><span class="preview-badge">Ready to post</span></div>
-      <div class="preview-score"><b>82</b><span>/ 100 overall score</span></div>
-      <p class="preview-verdict">Strong opening. One fix can lift retention further.</p>
-      <div class="score-row"><span>Hook</span><span class="score-bar"><i style="width:88%"></i></span><b>88</b></div>
-      <div class="score-row"><span>Retention</span><span class="score-bar"><i style="width:76%"></i></span><b>76</b></div>
-      <div class="score-row"><span>Caption</span><span class="score-bar"><i style="width:81%"></i></span><b>81</b></div>
-      <div class="score-row"><span>Thumbnail</span><span class="score-bar"><i style="width:79%"></i></span><b>79</b></div>
-      <p class="preview-fix"><strong>Top fix:</strong> Move the result into the first 3 seconds, then explain how you got there.</p>
+      <div class="preview-head sample-head"><strong class="nowrap shrink-0">Sample upload report</strong><span class="preview-badge nowrap shrink-0">Ready to post</span></div>
+      <div class="sample-file-row"><span class="sample-file nowrap">petrol_budget_short.mp4</span><span class="sample-pill nowrap shrink-0">English · YT Short</span></div>
+      <div class="sample-switch" role="tablist" aria-label="Sample report mode">
+        <button type="button" class="sample-mode on" data-sample-mode="upload" role="tab" aria-selected="true">Upload video</button>
+        <button type="button" class="sample-mode" data-sample-mode="link" role="tab" aria-selected="false">Paste link</button>
+        <button type="button" class="sample-mode" data-sample-mode="script" role="tab" aria-selected="false">Check script</button>
+      </div>
+      <div class="preview-score"><b id="sampleScore">82</b><span>/ 100 overall score</span></div>
+      <p class="preview-verdict" id="sampleVerdict">Strong opening. One fix can lift retention further.</p>
+      <div class="score-row" data-sample-row="hook"><span>Hook</span><span class="score-bar"><i style="width:88%"></i></span><b>88</b></div>
+      <div class="score-row" data-sample-row="retention"><span>Retention</span><span class="score-bar"><i style="width:76%"></i></span><b>76</b></div>
+      <div class="score-row" data-sample-row="caption"><span>Caption</span><span class="score-bar"><i style="width:81%"></i></span><b>81</b></div>
+      <div class="score-row" data-sample-row="thumbnail"><span>Thumbnail</span><span class="score-bar"><i style="width:79%"></i></span><b>79</b></div>
+      <p class="preview-fix" id="sampleFix"><strong>Top fix:</strong> Move the result into the first 3 seconds, then explain how you got there.</p>
     </div>
   </section>
 
@@ -1205,7 +1211,7 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
     <div class="who-band" aria-label="Illustrative before and after hook example">
       <div><p class="section-eyebrow">Illustrative example</p><h2>Before / after hook</h2>
       <p><strong>Before:</strong> “Hello friends, today we are going to talk about petrol prices.”</p>
-      <p><strong>After:</strong> “Do you know how petrol prices change your monthly budget?”</p>
+      <p><strong>After:</strong> <span id="afterHook">“Do you know how petrol prices change your monthly budget?”</span> <button type="button" class="copy-hook-btn" data-copy-hook="Do you know how petrol prices change your monthly budget?">Copy hook</button></p>
       <p class="note">Illustrative example only. No views are claimed here — after you post, log actual views in History to see predicted vs actual.</p></div>
     </div>
 
@@ -1454,6 +1460,14 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
     </section>
   </main>
 
+    <section class="card pricing-faq" aria-label="Pricing questions">
+      <h2>Pricing FAQ</h2>
+      <details><summary>Do unused reviews roll over?</summary><p class="note">No. Creator and Pro reviews are valid for 30 days from purchase and unused reviews do not roll over. Free gives 3 reviews per month.</p></details>
+      <details><summary>What happens if a review fails?</summary><p class="note">Failed reviews never count against your plan. Try again, and contact support@hovuna.com if it keeps failing.</p></details>
+      <details><summary>Is there auto-renewal?</summary><p class="note">No auto-renewal and no auto-charge. Creator ₹399 and Pro ₹749 are one-time payments valid for 30 days. You choose if and when to buy again.</p></details>
+    </section>
+  </main>
+
   <!-- ==================== PAYMENTS PAGE ==================== -->
   <main id="payments" class="page">
     <section class="card">
@@ -1509,6 +1523,8 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
       pro: { label: "Pro ₹749", reviewsPerMonth: 100 }
     };
     const LANGUAGES = [
+      ["en", "English"],
+      ["en-IN", "English (Indian)"],
       ["auto", "Auto-detect"],
       ["ta", "Tamil (தமிழ்)"],
       ["hi", "Hindi (हिन्दी)"],
@@ -1525,8 +1541,7 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
       ["ur", "Urdu (اردو)"],
       ["kok", "Konkani (कोंकणी)"],
       ["mni", "Manipuri (মৈতৈলোন্)"],
-      ["ne", "Nepali (नेपाली)"],
-      ["en", "English"]
+      ["ne", "Nepali (नेपाली)"]
     ];
     const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
     const ALLOWED_MIME = new Set(["video/mp4","video/quicktime","video/webm","audio/mpeg","audio/wav","audio/x-wav","audio/mp4"]);
@@ -2091,8 +2106,18 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
       }
 
       if (r.strongerOpening) {
-        box.append(el("h3", "Stronger opening"), el("p", r.strongerOpening));
+        const hookP = el("p", r.strongerOpening + " ");
+        const copyHookBtn = el("button", "Copy hook", "copy-hook-btn");
+        copyHookBtn.type = "button";
+        copyHookBtn.onclick = async () => { try { await navigator.clipboard.writeText(r.strongerOpening); copyHookBtn.textContent = "Copied!"; setTimeout(() => copyHookBtn.textContent = "Copy hook", 1500); } catch {} };
+        hookP.append(copyHookBtn);
+        box.append(el("h3", "Stronger opening"), hookP);
       }
+      const plat = String(r.platform || ($("mplat") ? $("mplat").value : "") || "").toLowerCase();
+      const bestTime = plat.includes("instagram") ? "Best time to post: Instagram Reels often do well around 7–9 PM IST — test your audience insights."
+        : plat.includes("facebook") ? "Best time to post: Facebook Reels often do well around 7–9 PM IST — test your audience insights."
+        : "Best time to post: YouTube Shorts often do well around 7–9 PM IST — test your audience insights.";
+      box.append(el("p", bestTime, "note best-time-hint"));
 
       if (Array.isArray(r.timestampedFixes) && r.timestampedFixes.length) {
         box.append(el("h3", "Timestamped fixes"));
@@ -2549,7 +2574,7 @@ let local=hovPricingReply(m);if(local){hovChatMsgs.innerHTML+='<p><b>Hovuna:</b>
 try{let r=await fetch(API+'/api/v1/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:m})});let d=await r.json();let reply=d.reply||'Please email support@hovuna.com';if(/₹\s*(299|599)|\b(299|599)\b|per month|monthly/i.test(reply))reply=HOV_PRICING;hovChatMsgs.innerHTML+='<p><b>Hovuna:</b> '+reply.replace(/</g,'&lt;')+'</p>';}catch(e){hovChatMsgs.innerHTML+='<p><b>Hovuna:</b> Please email support@hovuna.com</p>';}hovChatMsgs.scrollTop=99999;}
 hovChatSend.onclick=hovSend;hovChatIn.onkeydown=e=>{if(e.key=='Enter')hovSend()};
 </script>
-<select id="themeSel" style="position:static;width:90px;background:#fff;color:#111;z-index:9999;padding:8px;border-radius:8px"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>document.querySelector('.header-actions').prepend(themeSel);themeSel.value=localStorage.hovTheme||'auto';function applyTheme(){let v=themeSel.value;localStorage.hovTheme=v;let d=v=='dark'||(v=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.style.filter=d?'invert(1) hue-rotate(180deg)':'none';document.documentElement.classList.toggle('hov-dark',d)}themeSel.onchange=applyTheme;applyTheme()</script><script>
+<select id="themeSel" style="position:static;width:90px;background:#fff;color:#111;z-index:9999;padding:8px;border-radius:8px"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>document.querySelector('.header-actions').prepend(themeSel);themeSel.value=localStorage.hovTheme||'auto';function applyTheme(){let v=themeSel.value;localStorage.hovTheme=v;let d=v=='dark'||(v=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.style.filter='none';document.documentElement.classList.toggle('hov-dark',d)}themeSel.onchange=applyTheme;applyTheme()</script><script>
 document.querySelectorAll("header nav.site-nav a").forEach(function(a){
   a.addEventListener("click",function(e){
     var target=document.querySelector(a.getAttribute("href"));
@@ -2561,5 +2586,86 @@ document.querySelectorAll("header nav.site-nav a").forEach(function(a){
     requestAnimationFrame(function(){ target.scrollIntoView({behavior:"smooth",block:"start"}); });
   });
 });
-</script></body>
+</script>
+<style id="hovuna-v46">
+:root{--hov-purple:#6D28D9;--hov-deep:#2E1065;--hov-yellow:#FACC15}
+.nowrap{white-space:nowrap}.shrink-0{flex-shrink:0}
+header{background:#fff!important}
+.brand-pill img{filter:none!important}
+.tagline{color:#2E1065!important;font-weight:600!important}
+.hero h1{background:linear-gradient(92deg,#2E1065 20%,#6D28D9 65%,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.hero-eyebrow,.section-eyebrow{color:#6D28D9!important}
+button.primary,.primary,#heroSignupBtn,.manual-submit{background:#6D28D9!important;color:#fff!important;border-color:#6D28D9!important}
+button.teal,.teal{background:#FACC15!important;color:#2E1065!important;border-color:#FACC15!important;font-weight:800}
+.review-mode.on,.sample-mode.on,.tab.on{color:#2E1065!important}
+.review-mode.on,.sample-mode.on{background:#FACC15!important;border-color:#FACC15!important;font-weight:800}
+.score-bar i,.preview-score b{background:linear-gradient(90deg,#6D28D9,#FACC15)!important}
+.preview-score b{-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.sample-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.sample-file-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.sample-file{font-weight:700;color:#2E1065;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sample-pill{background:#ede9fe;color:#2E1065;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.preview-badge{background:#FACC15!important;color:#2E1065!important}
+.sample-switch{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.sample-mode{flex:1 1 0;border:1px solid #ddd6fe;background:#fff;color:#2E1065;border-radius:999px;padding:9px 6px;font-weight:700;cursor:pointer;white-space:nowrap}
+.copy-hook-btn{border:1px solid #6D28D9;background:#fff;color:#6D28D9;border-radius:999px;padding:5px 12px;font-weight:800;cursor:pointer;margin-left:8px;white-space:nowrap}
+.copy-hook-btn:hover{background:#FACC15;color:#2E1065;border-color:#FACC15}
+.pricing-faq details{border-top:1px solid #e6e2f2;padding:12px 0}
+.pricing-faq summary{cursor:pointer;font-weight:800;color:#2E1065}
+.best-time-hint{border-left:4px solid #FACC15;padding-left:10px}
+.auth-modal{border-radius:22px!important;border-top:6px solid #FACC15!important}
+.auth-modal h2{color:#2E1065!important}
+input,select,textarea{color:#16121f!important;background:#fff!important}
+input:focus,select:focus,textarea:focus{outline:2px solid #6D28D9!important;outline-offset:1px}
+@media(max-width:899px){
+  body:not(.app-open) nav:not(.site-nav){display:flex!important}
+  nav:not(.site-nav){position:fixed!important;left:50%!important;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom))!important;width:calc(100% - 16px)!important;z-index:950;background:#fff!important;border:1px solid #e6e2f2!important;border-radius:20px!important;box-shadow:0 16px 36px -18px rgba(46,16,101,.45)!important;padding:8px 4px!important}
+  nav:not(.site-nav) .tab{flex:1;color:#45405c!important;background:transparent!important;border:0!important;font-size:11px!important}
+  nav:not(.site-nav) .tab.on{color:#2E1065!important;background:#FACC15!important;border-radius:14px!important}
+  #hovChat{bottom:calc(92px + env(safe-area-inset-bottom))!important}
+}
+/* Dark theme: explicit palette, white wordmark area */
+html.hov-dark body{background:#120826!important;color:#fff!important}
+html.hov-dark header{background:#1b0b3d!important;border-color:#3b1d7a!important}
+html.hov-dark .brand-pill img{filter:brightness(0) invert(1)!important}
+html.hov-dark .tagline,html.hov-dark .site-nav a{color:#fff!important}
+html.hov-dark .hero,html.hov-dark .marketing,html.hov-dark main,html.hov-dark footer{background:transparent!important;color:#fff!important}
+html.hov-dark .hero h1{background:linear-gradient(92deg,#fff 25%,#FACC15);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html.hov-dark .hero p,html.hov-dark .section-sub,html.hov-dark .note,html.hov-dark footer p,html.hov-dark footer a{color:#e9e4ff!important}
+html.hov-dark .hero-preview,html.hov-dark .card,html.hov-dark .feature-card,html.hov-dark .step,html.hov-dark .input-card,html.hov-dark .pricing-preview-card,html.hov-dark .who-band,html.hov-dark .auth-modal{background:#1e0f45!important;color:#fff!important;border-color:#4c1d95!important}
+html.hov-dark h2,html.hov-dark h3,html.hov-dark strong,html.hov-dark label,html.hov-dark .sample-file,html.hov-dark .pricing-faq summary{color:#fff!important}
+html.hov-dark input,html.hov-dark select,html.hov-dark textarea{background:#120826!important;color:#fff!important;border-color:#6D28D9!important}
+html.hov-dark .sample-mode,html.hov-dark .copy-hook-btn{background:#120826!important;color:#FACC15!important;border-color:#FACC15!important}
+html.hov-dark .sample-mode.on{background:#FACC15!important;color:#2E1065!important}
+html.hov-dark nav:not(.site-nav){background:#1b0b3d!important;border-color:#4c1d95!important}
+html.hov-dark nav:not(.site-nav) .tab{color:#e9e4ff!important}
+html.hov-dark nav:not(.site-nav) .tab.on{color:#2E1065!important}
+html.hov-dark #themeSel{background:#120826!important;color:#fff!important;border-color:#6D28D9!important}
+html.hov-dark .auth-modal h2{color:#fff!important}
+</style>
+<script>
+(function(){
+  var modes={
+    upload:{score:82,verdict:"Strong opening. One fix can lift retention further.",rows:{hook:1,retention:1,caption:1,thumbnail:1},fix:"<strong>Top fix:</strong> Move the result into the first 3 seconds, then explain how you got there."},
+    link:{score:74,verdict:"Title and caption check only — retention and thumbnail are not scored from a link.",rows:{hook:1,retention:0,caption:1,thumbnail:0},fix:"<strong>Top fix:</strong> Put the monthly-budget result in the title. Upload the file for retention and thumbnail scores."},
+    script:{score:78,verdict:"Hook and script scored before shooting — no thumbnail score in script mode.",rows:{hook:1,retention:1,caption:1,thumbnail:0},fix:"<strong>Top fix:</strong> Open with the budget question, then show the price change in the first 3 seconds."}
+  };
+  document.querySelectorAll(".sample-mode").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var m=modes[btn.dataset.sampleMode]; if(!m) return;
+      document.querySelectorAll(".sample-mode").forEach(function(b){var on=b===btn;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false");});
+      var sc=document.getElementById("sampleScore"); if(sc) sc.textContent=m.score;
+      var v=document.getElementById("sampleVerdict"); if(v) v.textContent=m.verdict;
+      var f=document.getElementById("sampleFix"); if(f) f.innerHTML=m.fix;
+      document.querySelectorAll("[data-sample-row]").forEach(function(row){row.style.display=m.rows[row.dataset.sampleRow]?"":"none";});
+    });
+  });
+  document.querySelectorAll("[data-copy-hook]").forEach(function(btn){
+    btn.addEventListener("click",async function(){
+      try{await navigator.clipboard.writeText(btn.dataset.copyHook);btn.textContent="Copied!";setTimeout(function(){btn.textContent="Copy hook";},1500);}catch(e){}
+    });
+  });
+})();
+</script>
+</body>
 </html>
