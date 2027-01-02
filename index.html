@@ -1140,7 +1140,14 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
       <a href="#pricing-section">Pricing</a>
     </nav>
     <div class="header-meta">
-      <div class="header-actions"></div>
+      <div class="header-actions">
+        <div class="theme-segmented" role="group" aria-label="Theme">
+          <button type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </div>
+        <button id="signupBtn" type="button">Sign up</button>
+      </div>
     </div>
   </header>
 
@@ -2836,5 +2843,81 @@ footer{max-width:1280px}
   nav:not(.site-nav) .tab{font-size:10px!important;letter-spacing:-.2px!important}
 }
 </style>
+<style id="hovuna-v52-header">
+/* Header: segmented Auto/Light/Dark + Sign up (screenshot style).
+   The old <select id="themeSel"> stays in the DOM as the theme state holder
+   (existing applyTheme/localStorage logic untouched) but is hidden;
+   the segmented buttons drive it. */
+#themeSel{display:none!important}
+header{gap:20px!important;flex-wrap:nowrap!important}
+.header-meta{margin-left:auto!important;flex-shrink:0}
+.header-actions{display:flex!important;align-items:center;gap:12px!important;flex-wrap:nowrap!important}
+.theme-segmented{display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;
+  background:#f1f5f9;border:1px solid #e2e8f0;flex-shrink:0}
+.theme-segmented button{border:0;background:transparent;color:#475569;font:inherit;
+  font-size:13px;font-weight:600;line-height:1;padding:8px 14px;border-radius:999px;
+  cursor:pointer;white-space:nowrap;min-height:0!important}
+.theme-segmented button:hover{color:#6D28D9}
+.theme-segmented button.on{background:#6D28D9;color:#fff;box-shadow:0 2px 8px -2px rgba(109,40,217,.55)}
+.theme-segmented button:focus-visible{outline:2px solid #6D28D9;outline-offset:2px}
+html.hov-dark .theme-segmented{background:#0f172a;border-color:#334155}
+html.hov-dark .theme-segmented button{color:#cbd5e1}
+html.hov-dark .theme-segmented button:hover{color:#FACC15}
+html.hov-dark .theme-segmented button.on{background:#6D28D9;color:#fff}
+#signupBtn{height:40px!important;padding:0 20px!important;font-size:14px!important;font-weight:700;
+  border-radius:12px!important;white-space:nowrap;flex-shrink:0;cursor:pointer;
+  background:linear-gradient(92deg,#6D28D9,#7c3aed)!important;color:#fff!important;
+  border:1px solid #6D28D9!important;box-shadow:0 8px 20px -10px rgba(109,40,217,.65)}
+#signupBtn:hover{background:#2E1065!important}
+#signupBtn:focus-visible{outline:2px solid #FACC15;outline-offset:2px}
+#signupBtn.hidden{display:none!important}
+.brand-pill{flex-shrink:0}
+/* Mobile: two clean rows so nothing clips —
+   row 1: logo left, Sign up right; row 2: How/Pricing left, theme right. */
+@media(max-width:899px){
+  header{display:grid!important;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"brand signup" "nav segmented";
+    align-items:center;column-gap:10px;row-gap:8px;
+    padding:10px 14px 12px!important}
+  .header-meta,.header-actions{display:contents!important}
+  .brand-pill{grid-area:brand;min-width:0}
+  .brand-pill img{height:26px!important}
+  .tagline{font-size:10px!important}
+  #signupBtn{grid-area:signup;justify-self:end;height:36px!important;padding:0 16px!important;font-size:13.5px!important}
+  .site-nav{grid-area:nav;order:0!important;width:auto!important;flex:none!important;
+    justify-content:flex-start!important;gap:22px!important;margin:0!important;padding:0!important}
+  .site-nav a{font-size:13.5px!important;padding:4px 0!important;white-space:nowrap}
+  .theme-segmented{grid-area:segmented;justify-self:end}
+  .theme-segmented button{font-size:12px;padding:7px 10px}
+  html{scroll-padding-top:132px}.anchor-target{scroll-margin-top:132px}
+}
+@media(max-width:360px){
+  .theme-segmented button{font-size:11.5px;padding:7px 8px}
+  .site-nav{gap:16px!important}
+  .brand-pill img{height:23px!important}
+}
+</style>
+<script>
+(function(){
+  var btns=document.querySelectorAll("[data-theme-choice]");
+  var sel=document.getElementById("themeSel");
+  function paint(v){
+    btns.forEach(function(b){
+      var on=b.dataset.themeChoice===v;
+      b.classList.toggle("on",on);
+      b.setAttribute("aria-pressed",on?"true":"false");
+    });
+  }
+  paint(sel?sel.value:(localStorage.hovTheme||"auto"));
+  btns.forEach(function(b){
+    b.addEventListener("click",function(){
+      var v=b.dataset.themeChoice;
+      if(sel){sel.value=v;sel.dispatchEvent(new Event("change",{bubbles:true}));}
+      else{localStorage.hovTheme=v;if(window.applyTheme)window.applyTheme();}
+      paint(v);
+    });
+  });
+})();
+</script>
 </body>
 </html>
