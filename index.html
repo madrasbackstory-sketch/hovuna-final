@@ -1140,10 +1140,7 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
       <a href="#pricing-section">Pricing</a>
     </nav>
     <div class="header-meta">
-      <div class="header-actions">
-        <button id="authBtn" class="ghost" type="button">Sign in</button>
-        <button id="signupBtn" type="button">Sign up free</button>
-      </div>
+      <div class="header-actions"></div>
     </div>
   </header>
 
@@ -1777,8 +1774,8 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
       $("forgotPassword").classList.toggle("hidden", signup);
     }
     function renderAuth() {
-      $("authBtn").textContent = authLabel();
-      $("signupBtn").classList.toggle("hidden", !!authToken);
+      if ($("authBtn")) $("authBtn").textContent = authLabel();
+      if ($("signupBtn")) $("signupBtn").classList.toggle("hidden", !!authToken);
       $("heroCta").classList.toggle("hidden", !!authToken);
       $("authOptions").classList.toggle("hidden", !!authToken || !!resetToken);
       $("resetForm").classList.toggle("hidden", !resetToken);
@@ -1923,8 +1920,8 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
         authStatus(msg, true);
       } finally { btn.disabled = false; }
     }
-    $("authBtn").onclick = () => openAuth("signin");
-    $("signupBtn").onclick = () => openAuth("signup");
+    if ($("authBtn")) $("authBtn").onclick = () => openAuth("signin");
+    if ($("signupBtn")) $("signupBtn").onclick = () => openAuth("signup");
     $("heroSignupBtn").onclick = () => openAuth("signup");
     if ($("landingSignupBtn")) $("landingSignupBtn").onclick = () => openAuth("signup");
     if ($("landingPricingBtn")) $("landingPricingBtn").onclick = () => switchTab("pricing");
