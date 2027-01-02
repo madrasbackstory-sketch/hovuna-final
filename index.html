@@ -2799,5 +2799,42 @@ body{max-width:none!important;width:100%!important;margin:0!important;min-height
 .hero,.marketing,.input-cards,main.page,footer{margin-left:auto!important;margin-right:auto!important}
 footer{max-width:1280px}
 </style>
+<style id="hovuna-v51-mobile-chat-nav">
+/* Mobile chat/nav repair: the bottom tab bar is shown on the landing view too,
+   but earlier body:not(.app-open) rules pinned the chat button at bottom:16-20px,
+   directly over the Account tab. Pin the nav to a known height and always park
+   the chat button fully above it, in every body state. */
+@media(max-width:899px){
+  :root{--hov-nav-h:76px;--hov-nav-gap:10px}
+  nav:not(.site-nav){
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    align-items:stretch!important;gap:2px!important;
+    height:calc(var(--hov-nav-h) + env(safe-area-inset-bottom))!important;
+    bottom:var(--hov-nav-gap)!important;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important;
+    box-sizing:border-box!important;
+  }
+  nav:not(.site-nav) .tab{
+    min-width:0!important;width:100%!important;min-height:0!important;height:100%!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    gap:3px!important;padding:4px 1px!important;margin:0!important;
+    font-size:11px!important;line-height:1.15!important;white-space:nowrap!important;
+  }
+  nav:not(.site-nav) .tab>span:last-child{max-width:100%;overflow:visible;white-space:nowrap}
+  nav:not(.site-nav) .nav-ico svg{width:20px!important;height:20px!important}
+  body #hovChat,body.app-open #hovChat,body:not(.app-open) #hovChat{
+    right:calc(12px + env(safe-area-inset-right))!important;
+    bottom:calc(var(--hov-nav-gap) + var(--hov-nav-h) + 12px + env(safe-area-inset-bottom))!important;
+    z-index:960!important;
+  }
+  #hovChatBtn,#hovChatBtn img{width:48px!important;height:48px!important}
+  #hovChatBox{max-height:calc(100dvh - var(--hov-nav-h) - 150px - env(safe-area-inset-bottom))!important}
+  body{padding-bottom:calc(var(--hov-nav-gap) + var(--hov-nav-h) + 72px + env(safe-area-inset-bottom))!important}
+  footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:380px){
+  nav:not(.site-nav) .tab{font-size:10px!important;letter-spacing:-.2px!important}
+}
+</style>
 </body>
 </html>
