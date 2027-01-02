@@ -2914,6 +2914,26 @@ html.hov-dark .theme-segmented button.on{background:#6D28D9;color:#fff}
   .theme-segmented button{font-size:11px!important;padding:6px 6px!important}
 }
 </style>
+<style id="hovuna-v54-opaque-header">
+/* Opaque sticky header: the Gemini v49 block set rgba(..., .94) + blur,
+   so page text showed through while scrolling (worst on mobile).
+   Solid background, no backdrop filter, in both themes.
+   Layout/controls (logo, nav, Auto/Light/Dark, Sign up) untouched. */
+header{
+  background-color:#ffffff!important;
+  background-image:none!important;
+  opacity:1!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html.hov-dark header{
+  background-color:#020617!important;
+  background-image:none!important;
+  opacity:1!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+</style>
 <script>
 (function(){
   var btns=document.querySelectorAll("[data-theme-choice]");
