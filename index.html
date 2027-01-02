@@ -1083,6 +1083,32 @@ body:not(.app-open) #hovChat{bottom:20px!important}
 }
 
 #hovChat{display:flex;flex-direction:column-reverse;align-items:flex-end;gap:12px}
+
+/* v44 mobile fixes */
+header{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.splash-card{padding:14px 22px!important;border-radius:18px!important}
+.splash-card img{height:40px!important;width:auto!important;max-width:70vw!important}
+nav:not(.site-nav){background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
+footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+.note,.card .note,.auth-note,.hero-trust,.footer-copy,footer,footer p,footer a{color:#45405c!important}
+.hero-cta-row{width:100%}
+.hero-cta{flex:1 1 0!important;display:flex!important}
+.hero-cta button,#heroTryBtn{flex:1 1 0!important;width:100%!important;min-height:52px}
+.pricing-preview-actions button{flex:1 1 0!important;min-height:52px}
+#automatic,#pricing{scroll-margin-top:130px}
+@media(max-width:899px){
+  body{padding-bottom:calc(168px + env(safe-area-inset-bottom))!important}
+  #hovChat{right:calc(12px + env(safe-area-inset-right))!important;bottom:calc(16px + env(safe-area-inset-bottom))!important}
+  body.app-open #hovChat{bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  #hovChatBtn{width:48px!important;height:48px!important}
+  #hovChatBtn img{width:48px!important;height:48px!important}
+  #hovChatBox{width:min(340px,calc(100vw - 24px))!important;height:min(420px,calc(100dvh - 190px))!important}
+  .hero-cta-row{flex-direction:column!important;align-items:stretch!important}
+  .hero-cta,#heroTryBtn{flex:none!important;width:100%!important}
+  .pricing-preview-actions{flex-direction:column!important}
+  .pricing-preview-actions button{width:100%!important;flex:none!important}
+}
 </style>
 </head>
 <body class="signed-out">
@@ -1418,7 +1444,7 @@ body:not(.app-open) #hovChat{bottom:20px!important}
     <p class="note">No auto-charge. Pay once for 30 days. Plain units, never opaque credits.</p>
     <section class="card referral-card">
       <h2>Invite a creator — earn free reviews</h2>
-      <p class="note">Share your referral link. You get +2 free reviews after your friend signs up with email or Google and completes their first review — and +5 in total if they buy a plan. Bonus reviews are used only after your monthly plan limit.</p>
+      <p class="note">Share your referral link. You get +2 free reviews after your friend signs up with email or Google and completes their first review — and +5 in total if they buy a plan. Bonus reviews are used only after your plan limit.</p>
       <div class="row" style="margin-top:10px;">
         <input id="refLink" type="text" readonly placeholder="Sign in to get your referral link" style="flex:1;" />
         <button id="refCopyBtn" class="ghost" type="button">Copy link</button>
@@ -1627,13 +1653,14 @@ body:not(.app-open) #hovChat{bottom:20px!important}
         return;
       }
       appOpen = true;
+      document.body.classList.remove("landing-view");
       document.querySelectorAll(".tab,.page").forEach(e => e.classList.remove("on"));
       const tabBtn = document.querySelector(`.tab[data-t="${t}"]`);
       if (tabBtn) tabBtn.classList.add("on");
       if ($(t)) $(t).classList.add("on");
       if (t === "automatic") setReviewMode(mode || reviewMode);
       updateLandingState();
-      window.scrollTo(0, 0);
+      requestAnimationFrame(() => { const el = $(t); if (el) el.scrollIntoView({behavior:"smooth", block:"start"}); });
     }
     function openReview(mode) { switchTab("automatic", mode || "upload"); }
     function goHome() {
@@ -1666,7 +1693,7 @@ body:not(.app-open) #hovChat{bottom:20px!important}
       const days = trialDaysLeft();
       const usageLine = state.plan === "trial"
         ? `${p.label}: ${state.usageThisMonth || 0}/${p.reviewsPerMonth} trial reviews used (${rem} left${bonusText}) · ${days} day${days === 1 ? "" : "s"} left. No card, no auto-charge. Failed reviews never count.`
-        : `${p.label}: ${state.usageThisMonth || 0}/${p.reviewsPerMonth} reviews used this month (${rem} left${bonusText}). Failed reviews never count.`;
+        : state.plan === "free" ? `${p.label}: ${state.usageThisMonth || 0}/${p.reviewsPerMonth} reviews used this month (${rem} left${bonusText}). Failed reviews never count.` : `${p.label}: ${state.usageThisMonth || 0}/${p.reviewsPerMonth} reviews used in this 30-day plan (${rem} left${bonusText}). Pay once, no auto-renewal. Failed reviews never count.`;
       document.querySelectorAll(".usageText").forEach(n => n.textContent = usageLine);
       $("hcount").textContent = String(state.reviews.length);
       const trialBtn = $("trialBtn");
@@ -2518,8 +2545,11 @@ body:not(.app-open) #hovChat{bottom:20px!important}
 <script>
 const API=(window.HOVUNA_API||'https://hovuna-production.up.railway.app');
 hovChatBtn.onclick=()=>{hovChatBox.style.display=hovChatBox.style.display=='flex'?'none':'flex'};
+const HOV_PRICING='Free: 3 reviews/month. One-time 7-day trial: 10 reviews. Creator: ₹399 for 30 reviews. Pro: ₹749 for 100 reviews. Paid plans are one-time for 30 days, pay once, no auto-renewal and no auto-charge.';
+function hovPricingReply(m){let q=m.toLowerCase();if(!/(price|pricing|cost|plan|creator|pro|free|trial|review|₹|rs\.?|rupee|month|subscription|renew)/.test(q))return null;return HOV_PRICING;}
 async function hovSend(){let m=hovChatIn.value.trim();if(!m)return;hovChatIn.value='';hovChatMsgs.innerHTML+='<p><b>You:</b> '+m.replace(/</g,'&lt;')+'</p>';hovChatMsgs.scrollTop=99999;
-try{let r=await fetch(API+'/api/v1/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:m})});let d=await r.json();hovChatMsgs.innerHTML+='<p><b>Hovuna:</b> '+(d.reply||'Please email support@hovuna.com').replace(/</g,'&lt;')+'</p>';}catch(e){hovChatMsgs.innerHTML+='<p><b>Hovuna:</b> Please email support@hovuna.com</p>';}hovChatMsgs.scrollTop=99999;}
+let local=hovPricingReply(m);if(local){hovChatMsgs.innerHTML+='<p><b>Hovuna:</b> '+local+'</p>';hovChatMsgs.scrollTop=99999;return;}
+try{let r=await fetch(API+'/api/v1/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:m})});let d=await r.json();let reply=d.reply||'Please email support@hovuna.com';if(/₹\s*(299|599)|\b(299|599)\b|per month|monthly/i.test(reply))reply=HOV_PRICING;hovChatMsgs.innerHTML+='<p><b>Hovuna:</b> '+reply.replace(/</g,'&lt;')+'</p>';}catch(e){hovChatMsgs.innerHTML+='<p><b>Hovuna:</b> Please email support@hovuna.com</p>';}hovChatMsgs.scrollTop=99999;}
 hovChatSend.onclick=hovSend;hovChatIn.onkeydown=e=>{if(e.key=='Enter')hovSend()};
 </script>
 <select id="themeSel" style="position:static;width:90px;background:#fff;color:#111;z-index:9999;padding:8px;border-radius:8px"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>document.querySelector('.header-actions').prepend(themeSel);themeSel.value=localStorage.hovTheme||'auto';function applyTheme(){let v=themeSel.value;localStorage.hovTheme=v;let d=v=='dark'||(v=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.style.filter=d?'invert(1) hue-rotate(180deg)':'none';document.documentElement.classList.toggle('hov-dark',d)}themeSel.onchange=applyTheme;applyTheme()</script><script>
